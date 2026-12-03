@@ -1,13 +1,15 @@
 ---
 name: review-iterable-integration
 description: >-
-  Review a code change that integrates or modifies the Iterable mobile SDK in
-  an Android (Kotlin/Java), iOS (Swift) or React Native / Expo app for the
-  integration mistakes that compile, pass tests and then fail silently in
-  production: missing JWT auth handler, identity set in the wrong place, push
-  permission never requested, EU data sent to the US endpoint, URL schemes not
-  allowed, API keys committed, faked prerequisites. Use as one lens in a code
-  review run on app code that touches Iterable.
+  Code Review lens for changes that integrate or modify the Iterable mobile
+  SDK in an Android (Kotlin/Java), iOS (Swift) or React Native / Expo app:
+  flags integration mistakes that compile, pass tests and then fail silently
+  in production (missing JWT auth handler, identity set in the wrong place,
+  push permission never requested, EU data sent to the US endpoint, URL
+  schemes not allowed, API keys committed, faked prerequisites). Use only as
+  a lens in a code review run. Not for writing, fixing or debugging an
+  integration; that is iterable-android, iterable-ios or
+  iterable-react-native.
 ---
 
 # Review lens: Iterable integration

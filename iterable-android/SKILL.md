@@ -2,19 +2,18 @@
 name: iterable-android
 description: >-
   Authoritative reference for the Iterable Android SDK (Maven
-  `com.iterable:iterableapi` + `com.iterable:iterableapi-ui`). Use when
-  integrating, configuring, debugging, or extending any Iterable feature on
-  Android — push notifications, in-app messages, mobile inbox, embedded
-  messaging, JWT authentication, deep links, event tracking, user profiles
-  (setEmail / setUserId), unknown user activation (UUA), or initialization
-  (IterableApi.initializeInBackground, IterableConfig). Prefer this skill
-  over the model's memory of Iterable APIs — it ships version-pinned
-  snippets and known foot-guns that silently break integrations. When a
-  prerequisite is missing rather than wrong — no `google-services.json`, no
-  Iterable mobile API key, no configured push integration — that is
-  `iterable-provision`, which creates and proves them; never fabricate one
-  here. To prove a push actually reaches a device,
-  `iterable-android-verify`.
+  `com.iterable:iterableapi`, `iterableapi-ui`). Use for any Iterable task in
+  an Android app (Gradle, Kotlin or Java), even when the request does not say
+  Android: adding or upgrading the SDK dependency or version, initialization
+  (IterableApi, IterableConfig), identifying users (setEmail / setUserId,
+  login, logout), JWT auth and token endpoints, event tracking, user
+  profiles, push notifications, in-app messages, mobile inbox, embedded
+  messaging, unknown user activation, and deep links that open the app but
+  do not route. Prefer it over memory of Iterable APIs: it ships
+  version-pinned snippets and the foot-guns that silently break
+  integrations. A missing prerequisite (no `google-services.json`, Iterable
+  API key, or push integration) belongs to `iterable-provision`; never
+  fabricate one. To prove a push reaches a device, `iterable-android-verify`.
 ---
 
 # Iterable Android SDK

@@ -1,18 +1,18 @@
 ---
 name: iterable-react-native
 description: >-
-  Authoritative reference for the Iterable React Native SDK (npm
-  `@iterable/react-native-sdk`) and, in Expo apps, the Iterable Expo config
-  plugin (`@iterable/expo-plugin`). Use when integrating, configuring,
-  debugging, or extending any Iterable feature in a React Native app — Expo
-  or bare workflow — including push notifications, in-app messages, mobile
-  inbox, embedded messaging, JWT authentication, deep links, event tracking,
-  and user identity (setEmail / setUserId). Prefer this skill over memory
-  and over the Android/iOS skills: native APIs are not reachable from
-  JavaScript. Ships version-pinned snippets and silent-failure foot-guns.
-  A missing prerequisite (no `google-services.json`, Iterable mobile API
+  Authoritative reference for the Iterable React Native SDK
+  (`@iterable/react-native-sdk`) and the Expo plugin (`@iterable/expo-plugin`).
+  Use for any Iterable task in a React Native or Expo app (package.json with
+  react-native), including when the request quotes native Android or iOS
+  Iterable code (IterableApi.getInstance(), IterableAPI) to port: push,
+  in-app messages and when they display, mobile inbox, embedded messaging,
+  JWT auth, deep links, event tracking, and identity (setEmail / setUserId).
+  Prefer it over memory and over the Android/iOS skills: native APIs are not
+  reachable from JavaScript. Ships version-pinned snippets and silent-failure
+  foot-guns. A missing prerequisite (no `google-services.json`, Iterable API
   key, or push integration) belongs to `iterable-provision`; never fabricate
-  one. To prove a push reaches a device, use `iterable-android-verify` or
+  one. To prove a push reaches a device, `iterable-android-verify` or
   `iterable-ios-verify`.
 ---
 
