@@ -1,0 +1,4 @@
+node_modules/
+.iterable/
+android/app/build/
+ios/Pods/

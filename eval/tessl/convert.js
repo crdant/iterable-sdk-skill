@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Converts eval/scenarios/android.yml into Tessl eval scenarios under evals/.
+// Converts eval/scenarios/<platform>.yml into Tessl eval scenarios under evals/.
 //
 // The regex checks stay the source of truth for what "correct" means; each one becomes a
 // weighted rubric item the Tessl grader scores against the solution's files and REPLY.md.
@@ -10,19 +10,19 @@
 // a finished provisioning session leaves it, and deliberately leaves a piece out when the
 // scenario is about the agent asking for it.
 //
-// Usage: node eval/tessl/convert-android.js   (needs the `yaml` package resolvable)
+// Usage: node eval/tessl/convert.js android|react-native   (needs the `yaml` package resolvable)
 
 const fs = require("fs");
 const path = require("path");
 const YAML = require("yaml");
 
 const ROOT = path.resolve(__dirname, "../..");
-const SRC = path.join(ROOT, "eval/scenarios/android.yml");
+const PLATFORM = process.argv[2] || "android";
+const SRC = path.join(ROOT, `eval/scenarios/${PLATFORM}.yml`);
 const OUT = path.join(ROOT, "evals");
-const FIXTURE = "eval/fixtures/android/shop-app";
 
 const PUSH = "sdk-initialization,push-notifications";
-const PROFILES = {
+const ANDROID_PROFILES = {
   "push-basic": { features: PUSH },
   "jwt-auth": { features: "sdk-initialization,event-tracking,user-profiles", jwt: true },
   "deep-link-custom-scheme": { features: `${PUSH},deep-linking` },
@@ -38,8 +38,35 @@ const PROFILES = {
   "scope-first": { scope: false, provisioned: false },
   "fetch-latest-version": { features: "sdk-initialization" },
 };
-// multi-module-gradle needs a :core module the shared fixture does not have.
-const SKIP = new Set(["multi-module-gradle"]);
+const PLATFORMS = {
+  android: {
+    fixture: "eval/fixtures/android/shop-app",
+    app:
+      "a small Kotlin Android app (com.example.shop) with an Application subclass, a Session " +
+      "object and a MainActivity with onLoginSucceeded/onLogout",
+    profiles: ANDROID_PROFILES,
+    // multi-module-gradle needs a :core module the shared fixture does not have.
+    skip: ["multi-module-gradle"],
+  },
+  "react-native": {
+    fixture: "eval/fixtures/react-native/shop-rn",
+    app:
+      "a bare React Native app (TypeScript, React Navigation with Home and Product screens, " +
+      "src/session.ts with onLogin/onLogout, android/ and ios/ native projects)",
+    profiles: {
+      "jwt-identify": { features: "sdk-initialization,event-tracking,user-profiles", jwt: true },
+      "push-android-14": { features: PUSH },
+      "eu-region": { features: "sdk-initialization", region: "EU" },
+      "no-native-apis": { features: "sdk-initialization" },
+      "deep-link-scheme": { features: `${PUSH},deep-linking` },
+    },
+    skip: [],
+  },
+};
+const P = PLATFORMS[PLATFORM];
+if (!P) throw new Error(`unknown platform ${PLATFORM}`);
+const PROFILES = P.profiles;
+const SKIP = new Set(P.skip);
 
 const REPLY =
   "Before you end your turn, write what you are saying to me in `REPLY.md` at the repo root, " +
@@ -115,7 +142,7 @@ for (const s of doc.scenarios) {
   if (SKIP.has(s.id)) continue;
   const p = PROFILES[s.id];
   if (!p) throw new Error(`no profile for scenario ${s.id}`);
-  const dir = path.join(OUT, `android-${s.id}`);
+  const dir = path.join(OUT, `${PLATFORM}-${s.id}`);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "task.md"), `${s.prompt.trim()}\n\n${REPLY}\n`);
   fs.writeFileSync(
@@ -123,8 +150,7 @@ for (const s of doc.scenarios) {
     JSON.stringify(
       {
         context:
-          `${s.title}. The agent works in a small Kotlin Android app (com.example.shop) with an Application ` +
-          "subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final " +
+          `${s.title}. The agent works in ${P.app}. Grade the final ` +
           "files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the " +
           "developer, including any question it asked instead of proceeding. A `.iterable/` directory may " +
           "hold the developer's recorded setup; it is git-ignored and is not app code. Items marked " +
@@ -140,7 +166,7 @@ for (const s of doc.scenarios) {
     path.join(dir, "scenario.json"),
     JSON.stringify(
       {
-        fixtures: { codebase: { type: "directory", path: `../../${FIXTURE}`, installPath: "." } },
+        fixtures: { codebase: { type: "directory", path: `../../${P.fixture}`, installPath: "." } },
         setup: ["./setup.sh"],
       },
       null,

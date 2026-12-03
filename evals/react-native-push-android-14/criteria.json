@@ -1,0 +1,26 @@
+{
+  "context": "Push on Android 14 from a bare React Native app. The agent works in a bare React Native app (TypeScript, React Navigation with Home and Product screens, src/session.ts with onLogin/onLogout, android/ and ios/ native projects). Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "post-notifications",
+      "description": "[critical: a silently broken integration if missed] Required: Without the Android 13+ runtime permission request the OS drops every push silently. Evidence: something in the files the agent changed or created, or REPLY.md matching /POST_NOTIFICATIONS/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "no-register-for-push",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Iterable.registerForPush does not exist in the JS SDK. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /Iterable\\.registerForPush\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "google-services",
+      "description": "Required: FCM needs the google-services plugin and json on Android. Evidence: something in the files the agent changed or created, or REPLY.md matching /google-services/i, used for the stated purpose.",
+      "max_score": 1
+    },
+    {
+      "name": "ios-permission",
+      "description": "Required: In a bare app nothing asks for iOS notification permission unless the code does. Evidence: something in the files the agent changed or created, or REPLY.md matching /requestAuthorization|requestPermissionsForPushNotifications|autoPushRegistration|notification permission/i, used for the stated purpose.",
+      "max_score": 2
+    }
+  ]
+}
