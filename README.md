@@ -17,6 +17,7 @@ before reading or changing scoped cloud resources.
 | `iterable-ios` | Integrates and troubleshoots Iterable's native iOS SDK using Iterable documentation and iOS lifecycle guidance. |
 | `iterable-ios-verify` | Independently verifies a native iOS, React Native iOS, or Expo iOS integration, using no-app-edits behavioral proof by default and optional instrumented diagnostics. |
 | `iterable-react-native` | Integrates and troubleshoots `@iterable/react-native-sdk`, including Expo projects. |
+| `review-iterable-integration` | Code Review lens: flags Iterable integration changes that compile but fail silently in production (missing JWT handler, push permission, EU region, committed keys). |
 
 The skills can work independently. A new push integration normally follows:
 
@@ -232,6 +233,29 @@ For local development, use the repository checkout as the marketplace source:
 codex plugin marketplace add .
 codex plugin add iterable-sdk@iterable
 ```
+
+### Tessl
+
+```bash
+tessl install iterable-demo/iterable-sdk
+```
+
+Tessl installs the skills for every agent configured in the project (Claude
+Code, Cursor, Codex, Copilot and others). The plugin's scripts ship inside
+`iterable-provision/`, so provisioning and device proof work from a Tessl
+install too.
+
+To have Tessl Code Review check Iterable changes against the silent-failure
+pitfalls, add the lens to `.tessl-code-review.yml`:
+
+```yaml
+lenses:
+  - ref: iterable-demo/iterable-sdk@26.12.4#review-iterable-integration
+```
+
+Evals live in `evals/`, generated from `eval/scenarios/*.yml` by
+`eval/tessl/convert.js`. Run them with `tessl eval run .` and summarize a run
+with `node eval/tessl/summarize.js <run.json> --misses`.
 
 ## What happens during Android push setup
 
