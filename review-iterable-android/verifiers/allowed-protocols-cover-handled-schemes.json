@@ -1,0 +1,14 @@
+{
+  "name": "Android: setAllowedProtocols lists every non-https scheme the URL handler routes",
+  "instruction": "When an IterableConfig sets a urlHandler that routes a scheme other than https, the same config lists that scheme in setAllowedProtocols, in the exact case.",
+  "relevant_when": "Kotlin or Java files that build an IterableConfig with setUrlHandler.",
+  "context": "The SDK checks a link's scheme before calling any handler; only https and the listed schemes pass, compared case-sensitively. A custom-scheme push opens the app and never reaches the handler. iterable-android/PITFALLS.md #5.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "schemes-listed",
+      "rule": "Every non-https scheme the urlHandler checks for or routes (for example myapp, http) appears in setAllowedProtocols on the same config."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Android: identity is not set inside the Iterable init callback",
+  "instruction": "setEmail and setUserId are not called inside the callback or lambda passed to IterableApi.initialize or IterableApi.initializeInBackground; identity is set from the login and session-restore paths inside IterableApi.onSDKInitialized.",
+  "relevant_when": "Kotlin or Java files that call IterableApi.initialize or IterableApi.initializeInBackground.",
+  "context": "The init callback runs before the SDK's auth manager is ready. With a JWT-enabled key the early identity call spends a retry budget that never resets, and every later request fails with AUTH_TOKEN_MISSING. iterable-android/PITFALLS.md #2, #13.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "no-identity-in-callback",
+      "rule": "No setEmail, setUserId, or call that leads to them sits inside the trailing lambda or callback argument of IterableApi.initialize or initializeInBackground."
+    }
+  ]
+}

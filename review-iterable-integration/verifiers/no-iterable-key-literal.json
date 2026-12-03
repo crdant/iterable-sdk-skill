@@ -1,0 +1,18 @@
+{
+  "name": "No Iterable API key literal in a tracked file",
+  "instruction": "An Iterable API key is never written as a literal into a tracked source or build file, including as the fallback of an environment or properties lookup.",
+  "relevant_when": "Tracked source, build or configuration files that pass an API key to the Iterable SDK (IterableApi.initialize/initializeInBackground, IterableAPI.initialize, Iterable.initialize) or define a constant for it.",
+  "context": "A key in source control leaks with the repository history and cannot be rotated without a release. Keep it in a gitignored file (local.properties, .env.local, an xcconfig) and load it explicitly. iterable-android/PITFALLS.md #16.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "no-literal-key",
+      "rule": "No string literal that looks like an Iterable API key (a 32-character hex string or a value named like ITERABLE_API_KEY) is passed to the SDK or stored in a constant in this file."
+    },
+    {
+      "name": "no-literal-fallback",
+      "rule": "A key read from env, BuildConfig, local.properties or an xcconfig has no hardcoded key as its default or fallback value."
+    }
+  ]
+}

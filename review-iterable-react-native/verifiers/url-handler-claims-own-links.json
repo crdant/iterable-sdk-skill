@@ -1,0 +1,18 @@
+{
+  "name": "React Native: urlHandler returns true for the app's own links",
+  "instruction": "config.urlHandler returns true for every URL on the app's own schemes and domains and passes only Iterable tracking links to Iterable.handleAppLink.",
+  "relevant_when": "JavaScript or TypeScript files that set config.urlHandler or call Iterable.handleAppLink.",
+  "context": "A falsy return makes the SDK call Linking.openURL(url); for the app's own scheme or domain that comes straight back through the app's Linking listener, a loop. iterable-react-native/PITFALLS.md #16.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "returns-true-for-own",
+      "rule": "urlHandler returns true for every URL the app routes, including unknown paths on its own scheme or domain."
+    },
+    {
+      "name": "tracking-only-to-sdk",
+      "rule": "Only https URLs on the tracking domain with an /a/ path are passed to Iterable.handleAppLink."
+    }
+  ]
+}

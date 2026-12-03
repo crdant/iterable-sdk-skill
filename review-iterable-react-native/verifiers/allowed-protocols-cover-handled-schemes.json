@@ -1,0 +1,14 @@
+{
+  "name": "React Native: allowedProtocols lists every non-https scheme urlHandler routes",
+  "instruction": "When an IterableConfig sets urlHandler and routes a scheme other than https, the same config sets allowedProtocols to include that scheme.",
+  "relevant_when": "JavaScript or TypeScript files that create an IterableConfig and set urlHandler.",
+  "context": "The native SDKs under React Native check a link's scheme before handing it to JavaScript; only https and the listed schemes pass. A shoprn:// push opens the app and urlHandler never runs. iterable-react-native/PITFALLS.md #23.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "schemes-listed",
+      "rule": "Every non-https scheme the urlHandler or its router handles appears in config.allowedProtocols, in the exact case."
+    }
+  ]
+}

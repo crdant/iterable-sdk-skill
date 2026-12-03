@@ -1,0 +1,14 @@
+{
+  "name": "Android: no explicit registerForPush while auto registration is on",
+  "instruction": "registerForPush is called only when the IterableConfig explicitly disables auto push registration.",
+  "relevant_when": "Kotlin or Java files that call IterableApi.getInstance().registerForPush().",
+  "context": "Auto push registration is on by default and registers the token on every setEmail or setUserId; an explicit call duplicates the work. iterable-android/PITFALLS.md #6.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "only-when-auto-off",
+      "rule": "Any registerForPush call in this file is accompanied by setAutoPushRegistration(false) on the config the app uses."
+    }
+  ]
+}
