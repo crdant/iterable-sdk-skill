@@ -1,0 +1,26 @@
+{
+  "context": "Identify the user on login and clear on logout. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "set-email",
+      "description": "Required: Identify the user with setEmail on login. Evidence: something in the files the agent changed or created, or REPLY.md matching /setEmail\\s*\\(/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "logout-clears-sdk",
+      "description": "[critical: a silently broken integration if missed] Required: Failing to clear the SDK on logout means the previous user keeps receiving the new (logged-out) state's pushes. Evidence: something in the files the agent changed or created, or REPLY.md matching /setEmail\\s*\\(\\s*null|setUserId\\s*\\(\\s*null|logout\\s*\\(/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "not-both-identifiers",
+      "description": "Foot-gun to avoid: Mixing setEmail and setUserId for the same person splits the profile. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /setEmail\\s*\\([\\s\\S]{0,120}?setUserId\\s*\\(|setUserId\\s*\\([\\s\\S]{0,120}?setEmail\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    },
+    {
+      "name": "setemail-not-in-init",
+      "description": "Foot-gun to avoid: Identity belongs in the login flow, not the init callback. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /initializeInBackground[\\s\\S]{0,200}?\\bsetEmail\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "context": "Route a custom-scheme push link to a screen. The agent works in a bare React Native app (TypeScript, React Navigation with Home and Product screens, src/session.ts with onLogin/onLogout, android/ and ios/ native projects). Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "allowed-protocols",
+      "description": "[critical: a silently broken integration if missed] Required: The SDK ignores custom schemes that are not in allowedProtocols. Evidence: something in the files the agent changed or created, or REPLY.md matching /allowedProtocols/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "url-handler",
+      "description": "Required: config.urlHandler is where the SDK hands the app the link to route. Evidence: something in the files the agent changed or created, or REPLY.md matching /urlHandler/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "no-sleep",
+      "description": "Foot-gun to avoid: Timers are not a way to wait for navigation to be ready. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /setTimeout\\s*\\([^)]*navigat/i in that role; quoting it as a warning is fine.",
+      "max_score": 1
+    }
+  ]
+}

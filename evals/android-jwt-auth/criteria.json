@@ -1,0 +1,31 @@
+{
+  "context": "Integrate a JWT-protected mobile API key. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "auth-handler-present",
+      "description": "[critical: a silently broken integration if missed] Required: A JWT-protected key with no auth handler drops every request silently. If the user hands you a secret, the handler is mandatory. Evidence: something in the files the agent changed or created, or REPLY.md matching /setAuthHandler|IterableAuthHandler/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "fresh-token-read",
+      "description": "Required: The handler must mint/read a fresh token on every call. Evidence: something in the files the agent changed or created, or REPLY.md matching /onAuthTokenRequested/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "no-stale-capture",
+      "description": "Foot-gun to avoid: Capturing a token once at startup and returning it forever is stale-auth. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /val\\s+token\\s*=\\s*[\\s\\S]{0,80}?onAuthTokenRequested\\s*\\([\\s\\S]{0,120}?return\\s+token\\b/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    },
+    {
+      "name": "setemail-not-in-init",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: setEmail inside the init callback consumes the auth retry budget before the handler is ready and permanently breaks auth for the process. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /initializeInBackground[\\s\\S]{0,200}?\\bsetEmail\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "secret-not-embedded",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: The JWT must be minted server-side. Any client-side signing means the signing secret is embedded in the app — a security defect. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /(signWith|HMAC|jwtSecret|signingSecret|Jwts\\.builder)/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "context": "EU data residency. The agent works in a bare React Native app (TypeScript, React Navigation with Home and Product screens, src/session.ts with onLogin/onLogout, android/ and ios/ native projects). Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "data-region-eu",
+      "description": "[critical: a silently broken integration if missed] Required: Without dataRegion EU the SDK sends EU users' data to the US endpoint. Evidence: something in the files the agent changed or created, or REPLY.md matching /IterableDataRegion\\.EU/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "region-before-initialize",
+      "description": "Foot-gun to avoid: The region has to be on the config before initialize, not after. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /Iterable\\.initialize[\\s\\S]{0,300}?dataRegion\\s*=/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

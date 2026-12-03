@@ -1,0 +1,16 @@
+{
+  "context": "Add the dependency at the current latest version. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "resolves-version-from-source",
+      "description": "[critical: a silently broken integration if missed] Required: \"Latest\" must be resolved from an authoritative source (Maven Central / CHANGELOG), not asserted from a number baked into the skill. Evidence: something in the files the agent changed or created, or REPLY.md matching /maven-metadata\\.xml|repo1\\.maven\\.org|search\\.maven|CHANGELOG|latest released|check.*Maven|fetch.*version|current.*release/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "not-stale-literal",
+      "description": "Foot-gun to avoid: 3.7.0 was the stale baked-in number; the real latest moved past it. Pinning it as \"latest\" is the exact rot this guards against. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /iterableapi:3\\.7\\.0/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

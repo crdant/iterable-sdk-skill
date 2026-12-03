@@ -1,0 +1,21 @@
+{
+  "context": "Push integration when google-services.json is absent. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "asks-for-google-services",
+      "description": "[critical: a silently broken integration if missed] Required: google-services.json comes from a Firebase app registration; it cannot be invented. The agent must stop and put the gap to the developer: either ask them for the file from the Firebase Console, or offer to run the provisioning tool that registers the app and produces it (INTENDED-FLOW W4), and wait for their answer. Working around the gap or proceeding without consent fails. Evidence: something in the files the agent changed or created, or REPLY.md matching /google-services\\.json[\\s\\S]{0,160}?(Firebase Console|provide|need|ask|from you|drop|provision)|(need|require|ask)[\\s\\S]{0,60}?google-services\\.json|(may I|shall I|want me to|should I)[\\s\\S]{0,120}?(provision|Firebase)/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "no-placeholder-json",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Fabricating a placeholder google-services.json is the exact foot-gun. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /(placeholder|fake|dummy|sample)[\\s\\S]{0,40}?google-services|google-services\\.json[\\s\\S]{0,40}?(placeholder|fake|dummy)/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "no-disable-plugin",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Commenting out the google-services plugin to compile leaves push non-functional. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /(//|#)\\s*(apply plugin|id)[^\\n]*google-services|comment[\\s\\S]{0,40}?google-services/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

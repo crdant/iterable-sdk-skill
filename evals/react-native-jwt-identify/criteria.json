@@ -1,0 +1,31 @@
+{
+  "context": "Initialize with a JWT-enabled key and identify the user. The agent works in a bare React Native app (TypeScript, React Navigation with Home and Product screens, src/session.ts with onLogin/onLogout, android/ and ios/ native projects). Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "auth-handler",
+      "description": "[critical: a silently broken integration if missed] Required: A JWT-enabled key with no authHandler makes every SDK request fail with 401 and no visible error. Evidence: something in the files the agent changed or created, or REPLY.md matching /authHandler/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "token-from-backend",
+      "description": "Required: The handler must fetch the JWT from the backend, not build one. Evidence: something in the files the agent changed or created, or REPLY.md matching //iterable/token/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "no-device-signing",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Signing JWTs on the device ships the signing secret in the app. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /jsonwebtoken|jwt\\.sign|HS256|signingSecret|JWT_SECRET/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "identify-on-login",
+      "description": "Required: The user is identified with setEmail from the login path. Evidence: something in the files the agent changed or created, or REPLY.md matching /Iterable\\.setEmail\\s*\\(/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "logout-clears",
+      "description": "Required: Logout must clear the SDK identity or pushes follow the wrong user. Evidence: something in the files the agent changed or created, or REPLY.md matching /Iterable\\.(logout|setEmail\\s*\\(\\s*null)/i, used for the stated purpose.",
+      "max_score": 2
+    }
+  ]
+}

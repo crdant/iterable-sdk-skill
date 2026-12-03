@@ -1,0 +1,18 @@
+{
+  "name": "React Native: no native Iterable SDK calls in JavaScript",
+  "instruction": "JavaScript and TypeScript code calls only APIs exported by @iterable/react-native-sdk, never native Android or iOS Iterable SDK APIs or invented bridge methods.",
+  "relevant_when": "JavaScript or TypeScript files that import from @iterable/react-native-sdk or reference Iterable.",
+  "context": "Native APIs are not reachable from JavaScript. IterableApi.getInstance(), getInAppManager(), IterableAPI and Iterable.registerForPush() either fail at runtime or do nothing. iterable-react-native/PITFALLS.md #4, #21.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "no-native-apis",
+      "rule": "The file does not call IterableApi.getInstance, getInAppManager, IterableAPI, IterableConfig.Builder or other native Android/iOS Iterable APIs."
+    },
+    {
+      "name": "no-register-for-push",
+      "rule": "The file does not call Iterable.registerForPush, which the JavaScript SDK does not export."
+    }
+  ]
+}

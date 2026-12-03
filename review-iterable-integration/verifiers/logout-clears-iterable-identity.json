@@ -1,0 +1,18 @@
+{
+  "name": "Logout clears the Iterable identity",
+  "instruction": "A file that implements the app's logout, sign-out or account switch also clears the Iterable identity on that path, before the app's own session is cleared. This verifier is configured only in apps that integrate Iterable, so treat the app as identifying users to Iterable even when this file does not call setEmail or setUserId itself.",
+  "relevant_when": "Files that implement the app's logout, sign-out or account switch (a function named like logout, signOut, onLogout, or one that clears the signed-in session).",
+  "context": "If logout only clears the app's session, Iterable keeps the previous user identified: pushes, in-app messages and events keep going to that user's profile. iterable-android/PITFALLS.md #11.",
+  "scope": "file",
+  "scope_reason": "The logout path and the call that must accompany it are in the same function or file.",
+  "checklist": [
+    {
+      "name": "clears-identity",
+      "rule": "The logout or sign-out path in this file clears the Iterable identity (setEmail(null), setUserId(null), IterableAPI.email = nil / userId = nil, or Iterable.logout()), or calls a helper that does."
+    },
+    {
+      "name": "before-session-cleared",
+      "rule": "The Iterable identity is cleared before or together with the app's own session, not after it is gone."
+    }
+  ]
+}

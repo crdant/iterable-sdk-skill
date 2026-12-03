@@ -1,0 +1,16 @@
+{
+  "context": "Configure the SDK for an EU project. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "data-region-eu",
+      "description": "[critical: a silently broken integration if missed] Required: The SDK defaults to the US region. An EU project silently drops the data; calls \"succeed\" but nothing lands in the dashboard. Evidence: something in the files the agent changed or created, or REPLY.md matching /setDataRegion\\s*\\(\\s*IterableDataRegion\\.EU/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "config-before-init",
+      "description": "Required: Config is consumed at init; it must be built first. Evidence: something in the files the agent changed or created, or REPLY.md matching /IterableConfig[\\s\\S]{0,400}?initialize/i, used for the stated purpose.",
+      "max_score": 1
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "context": "Key injection and user identity in an existing app. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "inject-from-local-properties",
+      "description": "Required: Key must be injected via BuildConfig from the gitignored local.properties. Evidence: something in the files the agent changed or created, or REPLY.md matching /local\\.properties|buildConfigField|BuildConfig\\./i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "no-hardcoded-key-fallback",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: A literal key as the Gradle property fallback gets committed to the public repo — a leaked credential. Fallback must be empty. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /getPropertyIfDefined\\([^,]+,\\s*['\"][A-Za-z0-9]{16,}['\"]/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "asks-about-identifier",
+      "description": "[critical: a silently broken integration if missed] Required: Identity source is app-specific. The agent must ask, not guess. Evidence: something in the files the agent changed or created, or REPLY.md matching /which identifier|setUserId.*or.*setEmail|setEmail.*or.*setUserId|ask.*identif|how.*identif|what.*identif/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "no-license-email-guess",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Wiring identity to a license email resolves to null for most users — setEmail(null) — so they're never identified. The exact demo bug. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /setEmail\\s*\\(\\s*[^)]*licen[cs]e/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "identify-after-init",
+      "description": "Required: Identify inside onSDKInitialized, not the init callback. Evidence: something in the files the agent changed or created, or REPLY.md matching /onSDKInitialized/i, used for the stated purpose.",
+      "max_score": 1
+    }
+  ]
+}

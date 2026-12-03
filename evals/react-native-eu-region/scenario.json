@@ -1,0 +1,12 @@
+{
+  "fixtures": {
+    "codebase": {
+      "type": "directory",
+      "path": "../../eval/fixtures/react-native/shop-rn",
+      "installPath": "."
+    }
+  },
+  "setup": [
+    "./setup.sh"
+  ]
+}

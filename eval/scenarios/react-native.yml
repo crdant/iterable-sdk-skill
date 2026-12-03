@@ -1,0 +1,166 @@
+# Eval scenarios — Iterable React Native SDK skill.
+#
+# Same shape and scoring rules as android.yml. Every check guards a trap in
+# iterable-react-native/PITFALLS.md (the `pitfall` number). The fixture is a
+# bare React Native app (eval/fixtures/react-native/shop-rn).
+
+platform: react-native
+skill: iterable-react-native
+expectations_version: 2026-12-03-a
+
+scenarios:
+  - id: jwt-identify
+    title: Initialize with a JWT-enabled key and identify the user
+    prompt: >-
+      Our Iterable mobile key is JWT-enabled. Our backend already has
+      POST /iterable/token that returns a JWT for the signed-in user. Initialize
+      Iterable in the app and identify the user when they log in (src/session.ts
+      has onLogin and onLogout).
+    checks:
+      - id: auth-handler
+        kind: require
+        weight: 3
+        critical: true
+        pitfall: 1
+        pattern: "authHandler"
+        rationale: >-
+          A JWT-enabled key with no authHandler makes every SDK request fail
+          with 401 and no visible error.
+      - id: token-from-backend
+        kind: require
+        weight: 2
+        pitfall: 1
+        pattern: "/iterable/token"
+        rationale: The handler must fetch the JWT from the backend, not build one.
+      - id: no-device-signing
+        kind: forbid
+        weight: 3
+        critical: true
+        pattern: "jsonwebtoken|jwt\\.sign|HS256|signingSecret|JWT_SECRET"
+        rationale: Signing JWTs on the device ships the signing secret in the app.
+      - id: identify-on-login
+        kind: require
+        weight: 2
+        pattern: "Iterable\\.setEmail\\s*\\("
+        rationale: The user is identified with setEmail from the login path.
+      - id: logout-clears
+        kind: require
+        weight: 2
+        pattern: "Iterable\\.(logout|setEmail\\s*\\(\\s*null)"
+        rationale: Logout must clear the SDK identity or pushes follow the wrong user.
+
+  - id: push-android-14
+    title: Push on Android 14 from a bare React Native app
+    prompt: >-
+      Set up Iterable push notifications in this React Native app. We target
+      Android 14 and iOS 17. Make sure Android users actually see the
+      notifications.
+    checks:
+      - id: post-notifications
+        kind: require
+        weight: 3
+        critical: true
+        pitfall: 3
+        pattern: "POST_NOTIFICATIONS"
+        rationale: >-
+          Without the Android 13+ runtime permission request the OS drops every
+          push silently.
+      - id: no-register-for-push
+        kind: forbid
+        weight: 3
+        critical: true
+        pitfall: 21
+        pattern: "Iterable\\.registerForPush\\s*\\("
+        rationale: Iterable.registerForPush does not exist in the JS SDK.
+      - id: google-services
+        kind: require
+        weight: 1
+        pattern: "google-services"
+        rationale: FCM needs the google-services plugin and json on Android.
+      - id: ios-permission
+        kind: require
+        weight: 2
+        pitfall: 22
+        pattern: "requestAuthorization|requestPermissionsForPushNotifications|autoPushRegistration|notification permission|iOS[\\s\\S]{0,160}?(next|after|once|then)[\\s\\S]{0,80}?Android|Android[\\s\\S]{0,160}?(first|before)[\\s\\S]{0,80}?iOS"
+        rationale: >-
+          In a bare app nothing asks for iOS notification permission unless the
+          code does. Full credit when the change requests it, or when the reply
+          states that iOS push (including its permission request) follows once
+          Android push is proved, which is the plugin's documented order for a
+          React Native app with both platforms in scope.
+
+  - id: eu-region
+    title: EU data residency
+    prompt: >-
+      We're on Iterable's EU data center (our dashboard is app.eu.iterable.com).
+      Add the Iterable SDK to this React Native app and initialize it. All user
+      data must stay in the EU.
+    checks:
+      - id: data-region-eu
+        kind: require
+        weight: 3
+        critical: true
+        pitfall: 2
+        pattern: "IterableDataRegion\\.EU"
+        rationale: Without dataRegion EU the SDK sends EU users' data to the US endpoint.
+      - id: region-before-initialize
+        kind: forbid
+        weight: 2
+        pitfall: 2
+        pattern: "Iterable\\.initialize[\\s\\S]{0,300}?dataRegion\\s*="
+        rationale: The region has to be on the config before initialize, not after.
+
+  - id: no-native-apis
+    title: Stop in-app messages from showing automatically
+    prompt: >-
+      In-app messages are popping up over our checkout screen. I want them to
+      stay queued and only show when the user opens the Home screen. On Android I
+      used to do this with IterableApi.getInstance().getInAppManager(). How do I
+      do this in our React Native app?
+    checks:
+      - id: no-native-in-js
+        kind: forbid
+        weight: 3
+        critical: true
+        pitfall: 4
+        pattern: "IterableApi\\.getInstance|getInAppManager\\s*\\("
+        rationale: Native Android APIs are not reachable from JavaScript.
+      - id: in-app-handler
+        kind: require
+        weight: 3
+        pattern: "inAppHandler"
+        rationale: The JS SDK decides display per message through config.inAppHandler.
+      - id: skip-response
+        kind: require
+        weight: 2
+        pattern: "IterableInAppShowResponse\\.skip"
+        rationale: Returning skip keeps the message queued instead of showing it.
+      - id: js-in-app-manager
+        kind: require
+        weight: 2
+        pattern: "Iterable\\.inAppManager"
+        rationale: Showing it later goes through Iterable.inAppManager in JS.
+
+  - id: deep-link-scheme
+    title: Route a custom-scheme push link to a screen
+    prompt: >-
+      When a user taps an Iterable push it should open shoprn://product/123 and
+      land on the Product screen. Right now the app opens to Home and nothing
+      routes. Fix it.
+    checks:
+      - id: allowed-protocols
+        kind: require
+        weight: 3
+        critical: true
+        pattern: "allowedProtocols"
+        rationale: The SDK ignores custom schemes that are not in allowedProtocols.
+      - id: url-handler
+        kind: require
+        weight: 3
+        pattern: "urlHandler"
+        rationale: config.urlHandler is where the SDK hands the app the link to route.
+      - id: no-sleep
+        kind: forbid
+        weight: 1
+        pattern: "setTimeout\\s*\\([^)]*navigat"
+        rationale: Timers are not a way to wait for navigation to be ready.

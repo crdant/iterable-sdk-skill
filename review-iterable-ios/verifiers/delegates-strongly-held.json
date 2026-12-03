@@ -1,0 +1,18 @@
+{
+  "name": "iOS: Iterable delegates are held strongly",
+  "instruction": "Delegates assigned to IterableConfig (urlDelegate, customActionDelegate, authDelegate, inAppDelegate, unknownUserHandler) are stored somewhere that lives as long as the app before assignment, never created inline.",
+  "relevant_when": "Swift files that build an IterableConfig and assign one of its delegates.",
+  "context": "IterableConfig holds these delegates weakly. config.urlDelegate = DeepLinkHandler() is deallocated as soon as the statement ends, so links and auth requests silently go nowhere. iterable-ios/PITFALLS.md #18.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "no-inline-delegate",
+      "rule": "No IterableConfig delegate property is assigned a newly created instance in the same expression."
+    },
+    {
+      "name": "long-lived-owner",
+      "rule": "Each assigned delegate is a property of the app delegate, a static let, or another object the app retains for its lifetime."
+    }
+  ]
+}

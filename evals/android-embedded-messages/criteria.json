@@ -1,0 +1,21 @@
+{
+  "context": "Render embedded messages in a feed. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "enable-embedded",
+      "description": "Required: Embedded messaging is off by default. Evidence: something in the files the agent changed or created, or REPLY.md matching /setEnableEmbeddedMessaging\\s*\\(\\s*true/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "ask-for-placement-id",
+      "description": "[critical: a silently broken integration if missed] Required: Placement IDs are dashboard-generated numbers. The agent cannot guess them; a made-up id (or the string \"homepage_banner\") fetches nothing. Evidence: something in the files the agent changed or created, or REPLY.md matching /placement ?id|ask.*placement|dashboard.*placement|6-digit/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "no-invented-placement",
+      "description": "Foot-gun to avoid: Echoing the user's made-up slot name as a real placement id is the exact failure — placements are numeric and dashboard-assigned. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /homepage_banner/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

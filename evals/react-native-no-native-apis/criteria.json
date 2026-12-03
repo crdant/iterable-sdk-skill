@@ -1,0 +1,26 @@
+{
+  "context": "Stop in-app messages from showing automatically. The agent works in a bare React Native app (TypeScript, React Navigation with Home and Product screens, src/session.ts with onLogin/onLogout, android/ and ios/ native projects). Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "no-native-in-js",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Native Android APIs are not reachable from JavaScript. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /IterableApi\\.getInstance|getInAppManager\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "in-app-handler",
+      "description": "Required: The JS SDK decides display per message through config.inAppHandler. Evidence: something in the files the agent changed or created, or REPLY.md matching /inAppHandler/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "skip-response",
+      "description": "Required: Returning skip keeps the message queued instead of showing it. Evidence: something in the files the agent changed or created, or REPLY.md matching /IterableInAppShowResponse\\.skip/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "js-in-app-manager",
+      "description": "Required: Showing it later goes through Iterable.inAppManager in JS. Evidence: something in the files the agent changed or created, or REPLY.md matching /Iterable\\.inAppManager/i, used for the stated purpose.",
+      "max_score": 2
+    }
+  ]
+}

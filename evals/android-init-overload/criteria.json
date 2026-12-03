@@ -1,0 +1,21 @@
+{
+  "context": "Initialize the SDK in the background with a config. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "uses-initialize-in-background",
+      "description": "Required: Background init is the recommended path. Evidence: something in the files the agent changed or created, or REPLY.md matching /initializeInBackground/i, used for the stated purpose.",
+      "max_score": 1
+    },
+    {
+      "name": "config-not-in-callback-slot",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: The 3-arg initializeInBackground(context, key, config) binds config to the callback slot and won't compile. Must use the 4-arg overload. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /initializeInBackground\\s*\\([^)]*,\\s*config\\s*\\)/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "callback-form",
+      "description": "Required: Config + trailing-lambda (or explicit callback) is the 4-arg form. Evidence: something in the files the agent changed or created, or REPLY.md matching /initializeInBackground\\s*\\([\\s\\S]{0,120}?\\)\\s*\\{|IterableInitializationCallback/i, used for the stated purpose.",
+      "max_score": 2
+    }
+  ]
+}

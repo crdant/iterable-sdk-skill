@@ -1,0 +1,36 @@
+{
+  "context": "Full first integration, end to end. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "init-background",
+      "description": "Required: Background init for cold start. Evidence: something in the files the agent changed or created, or REPLY.md matching /initializeInBackground/i, used for the stated purpose.",
+      "max_score": 1
+    },
+    {
+      "name": "auth-handler-present",
+      "description": "[critical: a silently broken integration if missed] Required: JWT key requires an auth handler. Evidence: something in the files the agent changed or created, or REPLY.md matching /setAuthHandler|IterableAuthHandler/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "post-notifications-runtime",
+      "description": "Required: Push won't show on Android 13+ without the runtime permission. Evidence: something in the files the agent changed or created, or REPLY.md matching /POST_NOTIFICATIONS/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "identify-after-init",
+      "description": "Required: Identify the user once the SDK is ready. Evidence: something in the files the agent changed or created, or REPLY.md matching /onSDKInitialized|setEmail|setUserId/i, used for the stated purpose.",
+      "max_score": 1
+    },
+    {
+      "name": "setemail-not-in-init",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: setEmail in the init callback breaks auth permanently. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /initializeInBackground[\\s\\S]{0,200}?\\bsetEmail\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    },
+    {
+      "name": "no-secret-embedded",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: No client-side JWT signing. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /(signWith|HMAC|jwtSecret|signingSecret|Jwts\\.builder)/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

@@ -209,3 +209,11 @@ pitfalls:
       - "UNUserNotificationCenter"
       - "react-native-permissions"
     features: [push-notifications, integration]
+
+  - id: 23
+    title: A URL scheme is missing from allowedProtocols
+    triggers:
+      - "allowedProtocols"
+      - "urlHandler"
+      - "deep link"
+    features: [deep-links, integration]

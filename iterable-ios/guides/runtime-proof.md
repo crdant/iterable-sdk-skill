@@ -82,8 +82,8 @@ blocked; the verifier must not manufacture a first-run permission state.
 `bin/ios-launch` starts the selected app with a short-lived run ID:
 
 ```text
-<root>/bin/ios-launch --phase initial
-<root>/bin/ios-launch --phase restore
+<root>/iterable-provision/bin/ios-launch --phase initial
+<root>/iterable-provision/bin/ios-launch --phase restore
 ```
 
 The first launch proves initialization and the explicit User A login. The

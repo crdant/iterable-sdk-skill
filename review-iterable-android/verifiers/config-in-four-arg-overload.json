@@ -1,0 +1,18 @@
+{
+  "name": "Android: IterableConfig is passed in the 4-argument initializeInBackground overload",
+  "instruction": "IterableApi.initializeInBackground receives the IterableConfig as its third argument with the callback as the fourth; a config is never passed where the 3-argument overload expects the callback.",
+  "relevant_when": "Kotlin or Java files that call IterableApi.initializeInBackground.",
+  "context": "The 3-argument overload's third parameter is the callback, not a config, so a config passed there is silently ignored and the app runs on defaults (no auth handler, no region, no URL handler). iterable-android/PITFALLS.md #18.",
+  "scope": "file",
+  "scope_reason": "The rule can be judged from this one file.",
+  "checklist": [
+    {
+      "name": "config-third",
+      "rule": "When a config is used, the call has four arguments: context, API key, config, callback."
+    },
+    {
+      "name": "no-config-in-callback-slot",
+      "rule": "No call passes an IterableConfig or config builder result as the last argument of a 3-argument initializeInBackground."
+    }
+  ]
+}
