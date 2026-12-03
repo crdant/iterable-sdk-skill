@@ -23,7 +23,7 @@ description: >-
 1. Find `<root>`: from the real path of this `SKILL.md` (`cd -P "$(dirname <this file>)" && pwd -P`), walk up to the first folder that contains `iterable-provision/bin/agent`.
 2. From the app root, run `<root>/iterable-provision/bin/agent preflight` before you ask anything or edit anything. It reads local files only.
 3. Do what its `next` says: open `next.open` if it is set, then run `next.commands` in order.
-   - `scope`: Step 0 is not recorded. Put each screen to the developer with your question tool: `prompt` whole, the options as listed, several picks when `selection` is `multiple`. Run the commands of the options they pick: each prints another screen to put to them, or a `next.command` to run. An option with no commands says in `effect` what to do. Write no code until preflight returns another kind.
+   - `scope`: Step 0 is not recorded. Put each screen to the developer with your question tool: `prompt` whole, the options as listed, several picks when `selection` is `multiple`. If you have no question tool, put the screen's full `prompt` and options in your reply, then stop and wait for the developer's answer. Run the commands of the options they pick: each prints another screen to put to them, or a `next.command` to run. An option with no commands says in `effect` what to do. Write no code until preflight returns another kind.
    - `provision`: open `<root>/iterable-provision/SKILL.md` now and follow it. Its first command is `<root>/iterable-provision/bin/agent question opening`. Write no code until it hands back, not even while the developer works in a dashboard.
    - `integrate`: run `next.commands`, then write the integration for preflight's recorded `scope` (Step 0).
    - `verify`: open `<root>/iterable-android-verify/SKILL.md` and follow it.
@@ -108,6 +108,11 @@ For an existing project, also ask which identifier their backend, CRM, or other
 SDKs already send to Iterable, and reuse exactly that value: another value is
 another user. Decide from what a signed-in session holds, not what sign-up asks
 for: an app that asks for an email only at sign-up has none to pass later.
+Never infer the identifier from an email or ID the app already holds (a
+session, account or license field), even when one is present. Ask whether to use `setEmail` or `setUserId` and which value
+supplies it. Identify in the login or session-restore flow inside
+`IterableApi.onSDKInitialized { }`, never right after `initializeInBackground`
+or inside its init callback.
 **Help me** records nothing. It means inspect, then recommend: what identifier
 exists after *every* sign-in path, a restored session included, and what the
 app's other SDKs already identify the user with. Recommend a project type and

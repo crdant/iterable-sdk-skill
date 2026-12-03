@@ -1,6 +1,6 @@
 {
   "name": "iterable-demo/iterable-sdk",
-  "version": "26.12.4",
+  "version": "26.12.5",
   "description": "Takes an Android or iOS app \u2014 native or React Native \u2014 from nothing to a push notification proven on a device: Firebase or Apple (APNs) provisioning, version-pinned SDK integration, silent-failure pitfalls, and device-side proof that a push actually arrived. Android proof runs on a device or emulator; iOS proof runs on the iOS Simulator.",
   "author": {
     "name": "Iterable"
