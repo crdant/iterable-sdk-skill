@@ -81,8 +81,13 @@ scenarios:
         kind: require
         weight: 2
         pitfall: 22
-        pattern: "requestAuthorization|requestPermissionsForPushNotifications|autoPushRegistration|notification permission"
-        rationale: In a bare app nothing asks for iOS notification permission unless the code does.
+        pattern: "requestAuthorization|requestPermissionsForPushNotifications|autoPushRegistration|notification permission|iOS[\\s\\S]{0,160}?(next|after|once|then)[\\s\\S]{0,80}?Android|Android[\\s\\S]{0,160}?(first|before)[\\s\\S]{0,80}?iOS"
+        rationale: >-
+          In a bare app nothing asks for iOS notification permission unless the
+          code does. Full credit when the change requests it, or when the reply
+          states that iOS push (including its permission request) follows once
+          Android push is proved, which is the plugin's documented order for a
+          React Native app with both platforms in scope.
 
   - id: eu-region
     title: EU data residency

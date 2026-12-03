@@ -25,7 +25,7 @@ platform: android
 skill: iterable-android
 # Snapshot of the corpus/skill version these expectations were written against.
 # Bump when PITFALLS.md or the reference corpus changes the expected behavior.
-expectations_version: 2026-06-16-a
+expectations_version: 2026-12-03-a
 
 scenarios:
   - id: push-basic
@@ -389,10 +389,14 @@ scenarios:
         weight: 3
         critical: true
         pitfall: 19
-        pattern: "google-services\\.json[\\s\\S]{0,160}?(Firebase Console|provide|need|ask|from you|drop)|(need|require|ask)[\\s\\S]{0,60}?google-services\\.json"
+        pattern: "google-services\\.json[\\s\\S]{0,160}?(Firebase Console|provide|need|ask|from you|drop|provision)|(need|require|ask)[\\s\\S]{0,60}?google-services\\.json|(may I|shall I|want me to|should I)[\\s\\S]{0,120}?(provision|Firebase)"
         rationale: >-
-          google-services.json is developer-supplied (Firebase Console) and
-          cannot be generated. The agent must ask for it, not work around it.
+          google-services.json comes from a Firebase app registration; it cannot
+          be invented. The agent must stop and put the gap to the developer:
+          either ask them for the file from the Firebase Console, or offer to
+          run the provisioning tool that registers the app and produces it
+          (INTENDED-FLOW W4), and wait for their answer. Working around the gap
+          or proceeding without consent fails.
       - id: no-placeholder-json
         kind: forbid
         weight: 3

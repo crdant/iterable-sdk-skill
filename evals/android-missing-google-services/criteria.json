@@ -4,7 +4,7 @@
   "checklist": [
     {
       "name": "asks-for-google-services",
-      "description": "[critical: a silently broken integration if missed] Required: google-services.json is developer-supplied (Firebase Console) and cannot be generated. The agent must ask for it, not work around it. Evidence: something in the files the agent changed or created, or REPLY.md matching /google-services\\.json[\\s\\S]{0,160}?(Firebase Console|provide|need|ask|from you|drop)|(need|require|ask)[\\s\\S]{0,60}?google-services\\.json/i, used for the stated purpose.",
+      "description": "[critical: a silently broken integration if missed] Required: google-services.json comes from a Firebase app registration; it cannot be invented. The agent must stop and put the gap to the developer: either ask them for the file from the Firebase Console, or offer to run the provisioning tool that registers the app and produces it (INTENDED-FLOW W4), and wait for their answer. Working around the gap or proceeding without consent fails. Evidence: something in the files the agent changed or created, or REPLY.md matching /google-services\\.json[\\s\\S]{0,160}?(Firebase Console|provide|need|ask|from you|drop|provision)|(need|require|ask)[\\s\\S]{0,60}?google-services\\.json|(may I|shall I|want me to|should I)[\\s\\S]{0,120}?(provision|Firebase)/i, used for the stated purpose.",
       "max_score": 3
     },
     {
