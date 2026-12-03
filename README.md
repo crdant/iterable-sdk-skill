@@ -17,7 +17,10 @@ before reading or changing scoped cloud resources.
 | `iterable-ios` | Integrates and troubleshoots Iterable's native iOS SDK using Iterable documentation and iOS lifecycle guidance. |
 | `iterable-ios-verify` | Independently verifies a native iOS, React Native iOS, or Expo iOS integration, using no-app-edits behavioral proof by default and optional instrumented diagnostics. |
 | `iterable-react-native` | Integrates and troubleshoots `@iterable/react-native-sdk`, including Expo projects. |
-| `review-iterable-integration` | Code Review lens: flags Iterable integration changes that compile but fail silently in production (missing JWT handler, push permission, EU region, committed keys). |
+| `review-iterable-integration` | Code Review lens for any platform: identity, JWT, data region, keys, links and real prerequisites, the rules of how Iterable works. |
+| `review-iterable-android` | Code Review lens for Android code (Kotlin, Java, Gradle, manifest), including a React Native app's `android/`. |
+| `review-iterable-ios` | Code Review lens for iOS code (Swift, entitlements, plists, Podfile, Package.swift), including a React Native app's `ios/`. |
+| `review-iterable-react-native` | Code Review lens for React Native and Expo JavaScript, TypeScript and config. |
 
 The skills can work independently. A new push integration normally follows:
 
@@ -245,13 +248,60 @@ Code, Cursor, Codex, Copilot and others). The plugin's scripts ship inside
 `iterable-provision/`, so provisioning and device proof work from a Tessl
 install too.
 
+#### Code Review lenses
+
 To have Tessl Code Review check Iterable changes against the silent-failure
-pitfalls, add the lens to `.tessl-code-review.yml`:
+pitfalls, add the lenses that match your code to `.tessl-code-review.yml`. The
+Iterable-wide lens applies everywhere; scope each platform lens to the paths
+where that code lives, so a repository with mobile code in several places runs
+the right rules on each:
 
 ```yaml
+schemaVersion: 1
 lenses:
   - ref: iterable-demo/iterable-sdk@26.12.4#review-iterable-integration
+  - ref: iterable-demo/iterable-sdk@26.12.4#review-iterable-android
+    globs: ["android/**", "**/*.kt", "**/*.java", "**/*.gradle*"]
+  - ref: iterable-demo/iterable-sdk@26.12.4#review-iterable-ios
+    globs: ["ios/**", "**/*.swift", "**/*.entitlements", "**/Info.plist"]
+  - ref: iterable-demo/iterable-sdk@26.12.4#review-iterable-react-native
+    globs: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "package.json", "app.json", "app.config.*"]
 ```
+
+A review fails when more than 8 lenses have work, so keep the total, these plus
+any defaults you list, at 8 or fewer per change.
+
+#### Verifiers
+
+Each lens ships file-level verifiers for the rules a single file can prove,
+under `review-iterable-*/verifiers/`. Point `tessl change verify` groups at the
+installed copies in your `tessl.json`, scoped to your code:
+
+```json
+{
+  "verify": {
+    "groups": {
+      "iterable": {
+        "path": ".tessl/plugins/iterable-demo/iterable-sdk/review-iterable-integration/verifiers/*.json",
+        "level": "error",
+        "include": ["app/**/*.kt", "app/**/*.java", "app/build.gradle*"],
+        "content": { "containsAny": ["iterable", "Iterable", "logout", "signOut"] }
+      },
+      "iterable-android": {
+        "path": ".tessl/plugins/iterable-demo/iterable-sdk/review-iterable-android/verifiers/*.json",
+        "level": "error",
+        "include": ["app/**/*.kt", "app/**/*.java"],
+        "content": { "containsAny": ["IterableApi", "IterableConfig"] }
+      }
+    }
+  }
+}
+```
+
+Add `review-iterable-ios/verifiers` and `review-iterable-react-native/verifiers`
+groups the same way for those parts of the repository. Verifiers cover the
+rules one file can show; a missing data region or a notification permission
+requested elsewhere in the app needs the lenses.
 
 Evals live in `evals/`, generated from `eval/scenarios/*.yml` by
 `eval/tessl/convert.js`. Run them with `tessl eval run .` and summarize a run
