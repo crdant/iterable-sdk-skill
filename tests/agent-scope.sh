@@ -7,7 +7,8 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
-ROOT="$PWD"
+ROOT="$(pwd -P)"
+AGENT="$ROOT/iterable-provision/bin/agent"   # the path the tool prints for itself
 
 FAILED=0
 ok()  { printf '  \033[32mPASS\033[0m %s\n' "$1"; }
@@ -57,7 +58,7 @@ finish_scope() { # <dir> — region and JWT after features, identity, and option
   in_app "$1" scope jwt false >/dev/null
 }
 confirm_scope() { in_app "$1" scope confirm >/dev/null; }
-in_app() { local d="$1"; shift; ( cd "$d" && "$ROOT/bin/agent" "$@" 2>/dev/null ); }
+in_app() { local d="$1"; shift; ( cd "$d" && "$AGENT" "$@" 2>/dev/null ); }
 field() { node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const j=JSON.parse(d);const v=process.argv[1].split(".").reduce((o,k)=>o?.[k],j);process.stdout.write(typeof v==="object"?JSON.stringify(v):String(v))})' "$1"; }
 cmds() { node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{for(const o of JSON.parse(d).options)console.log(o.label+"\t"+o.commands.join(" ; "))})'; }
 rec() { sed -n "s/^$2=//p" "$1/.iterable/resolved.env" 2>/dev/null; }
@@ -87,7 +88,7 @@ echo
 
 A="$TMP/rn"; rn_app "$A"
 OUT="$(in_app "$A" preflight)"
-[[ "$(field next.kind <<< "$OUT")" == scope && "$(field next.commands.0 <<< "$OUT")" == "$ROOT/bin/agent question scope" \
+[[ "$(field next.kind <<< "$OUT")" == scope && "$(field next.commands.0 <<< "$OUT")" == "$AGENT question scope" \
    && "$(field next.open <<< "$OUT")" == null && ! -e "$A/.iterable" ]] \
   && ok "a fresh React Native app routes to scope, names the scope screen, and writes no workspace" \
   || bad "a fresh app did not route to scope: $OUT"
@@ -98,13 +99,13 @@ N="$TMP/native"; native_app "$N"
 
 Q="$(in_app "$A" question scope)"
 [[ "$(field header <<< "$Q")" == Features && "$(field selection <<< "$Q")" == multiple && ! -e "$A/.iterable" ]] \
-  && grep -qF $'Push notifications\t'"$ROOT/bin/agent scope feature push-notifications" <<< "$(cmds <<< "$Q")" \
-  && grep -qF $'Events + user profiles\t'"$ROOT/bin/agent scope feature event-tracking,user-profiles" <<< "$(cmds <<< "$Q")" \
-  && grep -qF $'Deep links\t'"$ROOT/bin/agent scope feature deep-linking" <<< "$(cmds <<< "$Q")" \
+  && grep -qF $'Push notifications\t'"$AGENT scope feature push-notifications" <<< "$(cmds <<< "$Q")" \
+  && grep -qF $'Events + user profiles\t'"$AGENT scope feature event-tracking,user-profiles" <<< "$(cmds <<< "$Q")" \
+  && grep -qF $'Deep links\t'"$AGENT scope feature deep-linking" <<< "$(cmds <<< "$Q")" \
   && ok "the first screen is the features multi-select, each option recording its own ids, and it writes nothing" \
   || bad "the features screen is wrong: $Q"
 grep -qF "none appear until someone creates an in-app campaign" <<< "$(field prompt <<< "$Q")" \
-  && [[ "$(field free_text.command <<< "$Q")" == "$ROOT/bin/agent scope feature {{answer}}" ]] \
+  && [[ "$(field free_text.command <<< "$Q")" == "$AGENT scope feature {{answer}}" ]] \
   && ok "its prompt says in-app is included, and the typed answer records initialization only" \
   || bad "the features prompt or free text is wrong: $Q"
 
@@ -113,7 +114,7 @@ for opt in "Push notifications" "Events + user profiles"; do
   o="$(cd "$A" && eval "$c" 2>/dev/null)"
 done
 [[ "$(rec "$A" SCOPE_FEATURES)" == event-tracking,push-notifications,sdk-initialization,user-profiles \
-   && "$(field next.command <<< "$o")" == "$ROOT/bin/agent question scope" ]] \
+   && "$(field next.command <<< "$o")" == "$AGENT question scope" ]] \
   && ok "two picks add up, sdk-initialization included, and the next command is the next screen" \
   || bad "the picks recorded '$(rec "$A" SCOPE_FEATURES)', next: $o"
 
@@ -130,8 +131,8 @@ else
   bad "the identity prompt lacks the project-type rule or the help-me path: $P"
 fi
 IC="$(cmds <<< "$I")"
-grep -qF "$ROOT/bin/agent scope identity user-id" <<< "$IC" && grep -qF "$ROOT/bin/agent scope identity email" <<< "$IC" \
-  && grep -qF "$ROOT/bin/agent scope identity unknown-user" <<< "$IC" \
+grep -qF "$AGENT scope identity user-id" <<< "$IC" && grep -qF "$AGENT scope identity email" <<< "$IC" \
+  && grep -qF "$AGENT scope identity unknown-user" <<< "$IC" \
   && grep -qE $'help me\t$' <<< "$IC" \
   && ok "it records user-id, email or unknown-user, and help me records nothing" \
   || bad "the identity options are wrong: $IC"
@@ -149,7 +150,7 @@ o="$(in_app "$A" scope identity user-id)"
   || bad "region was not next after identity: $o"
 finish_scope "$A"
 o="$(in_app "$A" scope jwt false)"
-[[ "$(field next.command <<< "$o")" == "$ROOT/bin/agent question scope" \
+[[ "$(field next.command <<< "$o")" == "$AGENT question scope" \
    && "$(field recorded.missing <<< "$o")" == confirm ]] \
   && ok "after the last scope answer, the next screen is the whole-scope summary" \
   || bad "the last scope answer did not route to the summary: $o"
@@ -159,7 +160,7 @@ o="$(in_app "$A" scope jwt false)"
 confirm_scope "$A"
 OUT="$(in_app "$A" preflight)"
 [[ "$(field next.kind <<< "$OUT")" == provision \
-   && "$(field next.commands.0 <<< "$OUT")" == "$ROOT/bin/agent question opening" \
+   && "$(field next.commands.0 <<< "$OUT")" == "$AGENT question opening" \
    && "$(field scope.identity <<< "$OUT")" == user-id ]] \
   && ok "after Keep, preflight routes to provisioning" \
   || bad "the confirmed scope did not hand on to provisioning: $OUT"
@@ -170,8 +171,8 @@ grep -qF "not even while the developer works in a dashboard" <<< "$(field next.s
 R="$(in_app "$A" question scope)"
 [[ "$(field header <<< "$R")" == Scope ]] && grep -qF "Identity: user-id" <<< "$(field prompt <<< "$R")" \
   && grep -qF "Region: US" <<< "$(field prompt <<< "$R")" && grep -qF "JWT: not required" <<< "$(field prompt <<< "$R")" \
-  && grep -qF "$ROOT/bin/agent scope clear" <<< "$(cmds <<< "$R")" \
-  && grep -qF "$ROOT/bin/agent scope confirm" <<< "$(cmds <<< "$R")" \
+  && grep -qF "$AGENT scope clear" <<< "$(cmds <<< "$R")" \
+  && grep -qF "$AGENT scope confirm" <<< "$(cmds <<< "$R")" \
   && ok "once recorded, the scope screen shows the answers and offers to change them" \
   || bad "no way to see or change the recorded answers: $R"
 in_app "$A" scope clear >/dev/null
@@ -266,7 +267,7 @@ OUT="$(in_app "$V" preflight)"
 printf 'G16\tgreen\ttool\tPush arrives on device\t\n' >> "$V/.iterable/state.tsv"
 recorded "$V" deep-linking,push-notifications,sdk-initialization email
 IOS="$(in_app "$V" preflight | field next.commands.0)"
-[[ "$IOS" == "$ROOT/bin/ios-provision status --features deep-linking,push-notifications,sdk-initialization --identity email" ]] \
+[[ "$IOS" == "$ROOT/iterable-provision/bin/ios-provision status --features deep-linking,push-notifications,sdk-initialization --identity email" ]] \
   && ok "a finished React Native Android hands iOS the recorded scope as --features and --identity" \
   || bad "the iOS command lacks the recorded scope: $IOS"
 printf '#!/bin/sh\necho "Xcode 18.0"\n' > "$STUB/xcodebuild"; chmod +x "$STUB/xcodebuild"
@@ -283,22 +284,22 @@ echo "  The test-identity step follows the recorded identity"
 echo
 
 W="$TMP/ws"; mkdir -p "$W"
-s4() { ( cd "$TMP" && WS="$W" "$@" "$ROOT/bin/agent" question iterable_step 4 2>/dev/null ); }
+s4() { ( cd "$TMP" && WS="$W" "$@" "$AGENT" question iterable_step 4 2>/dev/null ); }
 U="$(s4 env SCOPE_IDENTITY=user-id)"; EM="$(s4 env SCOPE_IDENTITY=email)"; G="$(s4 env)"
 [[ "$(field prompt <<< "$U")" == *"What user ID does your app pass to setUserId() for the test user?" \
-   && "$(field free_text.command <<< "$U")" == "$ROOT/bin/agent set ITBL_USER_ID={{answer}}" ]] \
+   && "$(field free_text.command <<< "$U")" == "$AGENT set ITBL_USER_ID={{answer}}" ]] \
   && ok "a user-id scope makes step 4 ask for a user ID and record ITBL_USER_ID" \
   || bad "step 4 with a user-id scope: $(field prompt <<< "$U" | tail -1) / $(field free_text.command <<< "$U")"
 [[ "$(field prompt <<< "$EM")" == *"What email address does your app sign the test user in with?" \
-   && "$(field free_text.command <<< "$EM")" == "$ROOT/bin/agent set ITBL_EMAIL={{answer}}" \
-   && "$(field free_text.command <<< "$G")" == "$ROOT/bin/agent set ITBL_IDENTITY={{answer}}" ]] \
+   && "$(field free_text.command <<< "$EM")" == "$AGENT set ITBL_EMAIL={{answer}}" \
+   && "$(field free_text.command <<< "$G")" == "$AGENT set ITBL_IDENTITY={{answer}}" ]] \
   && ok "an email scope asks for an email address, and with no scope the routed field is unchanged" \
   || bad "step 4 with an email scope: $(field free_text.command <<< "$EM"), none: $(field free_text.command <<< "$G")"
 
 # In the prompt, because that is the part the agent has to relay whole.
 NOCODE=""
 for n in 1 2 3 4; do
-  [[ "$( (cd "$TMP" && WS="$W" "$ROOT/bin/agent" question iterable_step "$n" 2>/dev/null) | field prompt)" \
+  [[ "$( (cd "$TMP" && WS="$W" "$AGENT" question iterable_step "$n" 2>/dev/null) | field prompt)" \
      == *"No app code is written while these steps are open"* ]] || NOCODE="$NOCODE $n"
 done
 [[ -z "$NOCODE" ]] \
@@ -324,7 +325,7 @@ O="$(in_app "$P" question opening)"
 
 S="$TMP/status-first"; native_app "$S"
 O="$(in_app "$S")"
-[[ "$(field next.kind <<< "$O")" == scope && "$(field next.command <<< "$O")" == "$ROOT/bin/agent question scope" \
+[[ "$(field next.kind <<< "$O")" == scope && "$(field next.command <<< "$O")" == "$AGENT question scope" \
    && "$(field next.question.header <<< "$O")" == Features ]] \
   && ok "a status read before the scope reports scope, with the features screen as its question" \
   || bad "status with no scope: $(field next.kind <<< "$O") / $(field next.command <<< "$O")"

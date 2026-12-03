@@ -6,7 +6,8 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
-ROOT="$PWD"
+ROOT="$(pwd -P)"
+AGENT="$ROOT/iterable-provision/bin/agent"   # the path the tool prints for itself
 
 FAILED=0
 ok()  { printf '  \033[32mPASS\033[0m %s\n' "$1"; }
@@ -49,7 +50,7 @@ scoped "$A"
 OUT="$(pf "$A")"
 [[ "$(field next.kind <<< "$OUT")" == provision ]] \
   && ok "with the scope recorded, nothing present routes to provision" || bad "scoped fresh app got: $OUT"
-[[ "$(field next.commands.0 <<< "$OUT")" == "$ROOT/bin/agent question opening" \
+[[ "$(field next.commands.0 <<< "$OUT")" == "$AGENT question opening" \
    && "$(field next.open <<< "$OUT")" == "$ROOT/iterable-provision/SKILL.md" ]] \
   && ok "and names the provisioning skill and its first command" || bad "next lacks the opening command: $OUT"
 
