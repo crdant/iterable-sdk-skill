@@ -7,5 +7,5 @@
   "repository": "https://github.com/Iterable/iterable-sdk-skill",
   "license": "MIT",
   "keywords": ["iterable", "android", "ios", "react-native", "expo", "sdk", "mobile", "push", "in-app"],
-  "skills": ["./iterable-provision", "./iterable-android", "./iterable-android-verify", "./iterable-ios", "./iterable-ios-verify", "./iterable-react-native", "./review-iterable-integration"]
+  "skills": ["./iterable-provision", "./iterable-android", "./iterable-android-verify", "./iterable-ios", "./iterable-ios-verify", "./iterable-react-native", "./review-iterable-integration", "./review-iterable-android", "./review-iterable-ios", "./review-iterable-react-native"]
 }

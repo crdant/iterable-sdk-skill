@@ -1,130 +1,109 @@
 ---
 name: review-iterable-integration
 description: >-
-  Code Review lens for changes that integrate or modify the Iterable mobile
-  SDK in an Android (Kotlin/Java), iOS (Swift) or React Native / Expo app:
-  flags integration mistakes that compile, pass tests and then fail silently
-  in production (missing JWT auth handler, identity set in the wrong place,
-  push permission never requested, EU data sent to the US endpoint, URL
-  schemes not allowed, API keys committed, faked prerequisites). Use only as
-  a lens in a code review run. Not for writing, fixing or debugging an
-  integration; that is iterable-android, iterable-ios or
-  iterable-react-native.
+  Code Review lens for any change that touches the Iterable mobile SDK, on any
+  platform: checks it against how Iterable works (who the user is, how
+  requests authenticate, which data center they go to, which keys belong where,
+  how links and messages reach the app) and flags mistakes that compile and
+  then fail silently in production. Pair it with review-iterable-android,
+  review-iterable-ios or review-iterable-react-native for platform rules. Use
+  only as a lens in a code review run. Not for writing, fixing or debugging an
+  integration; that is iterable-android, iterable-ios or iterable-react-native.
 ---
 
 # Review lens: Iterable integration
 
-Every defect this lens looks for builds cleanly. The app launches, the SDK logs
-nothing alarming, and the failure shows up weeks later as pushes nobody
-received, users merged into the wrong profile, or EU data in a US project. Read
-each changed line that touches Iterable as code that will run unobserved.
+Iterable turns what a user does in the app into messages: the SDK attaches
+events and profile updates to one identified user, in one project, in one data
+center, and delivers push, in-app and embedded messages back to that user. A
+mistake in any of those links does not fail a build. It shows up later as
+pushes nobody received, events on the wrong profile, or EU data in a US
+project. Read each changed line that touches Iterable as code that will run
+unobserved.
 
 ## Scope
 
-App code that calls or configures the Iterable SDK: `IterableApi`,
-`IterableConfig`, `IterableAPI` (iOS), `@iterable/react-native-sdk`,
-`@iterable/expo-plugin`, their Gradle / CocoaPods / SPM / npm dependencies,
-`AndroidManifest.xml`, entitlements, `app.json` / `app.config.*`, and files
-holding Iterable keys. Ignore code that never reaches the SDK.
+App code, build files and configuration that call or configure the Iterable
+SDK on Android, iOS or React Native / Expo. This lens holds the rules that are
+the same on every platform. The platform lenses hold the platform rules:
+`review-iterable-android`, `review-iterable-ios`, `review-iterable-react-native`.
+Do not raise a platform rule here.
 
 This lens reads the diff, not a device. Whether a push actually arrived, an
 APNs key matches, or the Iterable dashboard is configured is the job of the
 `iterable-android-verify` and `iterable-ios-verify` skills; do not report those
 as findings.
 
-## What to check
+## How Iterable works, and what to check
 
-Each rule names the pitfall that documents it. The full write-ups, with the
-correct code, ship beside this lens in `iterable-android/PITFALLS.md` (A),
-`iterable-ios/PITFALLS.md` (I) and `iterable-react-native/PITFALLS.md` (RN).
+The full write-ups, with correct code per platform, ship beside this lens:
+`iterable-android/PITFALLS.md` (A), `iterable-ios/PITFALLS.md` (I) and
+`iterable-react-native/PITFALLS.md` (RN).
 
-**Authentication and identity**
-- A JWT-enabled key with no auth handler: no `setAuthHandler` (A1), no
-  `IterableAuthDelegate` (I17), no `authHandler` (RN1). Every request 401s
-  silently. Flag when the change adds JWT, a `/token` endpoint, or mentions a
-  JWT key and no handler is set.
-- The auth handler captures an email or user id at creation instead of reading
-  the current one when called (A3).
-- A JWT is signed on the device, or a signing secret ships in the app (A22).
-- `setEmail` / `setUserId` called inside the initialization callback instead
-  of from the login / session-restore path wrapped in `onSDKInitialized`
-  (A2, A13, A18), or before `IterableAPI` is initialized on iOS (I20). The
-  callback runs before the SDK's auth manager is ready: with a JWT key the
-  token request fails and spends a retry budget that never resets in the
-  process, so every later call fails with `AUTH_TOKEN_MISSING` (blocking).
-  Without JWT it is still the wrong place (identity is skipped on a restored
-  session that initializes before login), so report it as a finding to fix.
-- `setEmail` and `setUserId` both used for the same user (A12).
-- Logout leaves the SDK identified: no `setEmail(null)` / `setUserId(null)` /
-  `logoutUser` on the app's logout path (A11).
-- An identifier guessed from something that is not the app's own signed-in
-  identity, such as a license or billing email (A17).
+**One identified user.** Everything the SDK sends is attached to the current
+email or user ID.
+- The identity comes from the app's own signed-in account. Flag an identifier
+  taken from something else, such as a license, billing or support email (A17).
+- One identifier type per user: `setEmail` and `setUserId` are not both used
+  for the same person (A12).
+- Logout clears the SDK identity (`setEmail(null)` / `setUserId(null)` /
+  `logout`). Without it, pushes and events keep going to the previous user
+  (A11).
+- Identity is set after the SDK is ready, from the login and session-restore
+  paths, not from inside the initialization callback (A2, I20). With a
+  JWT-enabled key the early call breaks every later request with
+  `AUTH_TOKEN_MISSING`.
 
-**Push**
-- Android 13+ target with no runtime `POST_NOTIFICATIONS` request from an
-  Activity (A7, RN3); requesting it from `Application.onCreate` does nothing.
-  Bare iOS / RN with nothing that asks for notification permission (RN22).
-- `registerForPush()` called explicitly while auto push registration is on
-  (A6); `Iterable.registerForPush()` in React Native, which does not exist
-  (RN21).
-- The app's existing `FirebaseMessagingService` or notification delegate
-  replaced rather than forwarded to Iterable (A23, RN15, I23).
-- iOS: `UNUserNotificationCenter.current().delegate` not assigned in
-  `application(_:didFinishLaunchingWithOptions:)` (I12); a delegate created
-  inline and held only by `IterableConfig`, which holds it weakly (I18); a
-  SwiftUI app with no `@UIApplicationDelegateAdaptor` (I19); push added with
-  no `aps-environment` entitlement (I21).
+**Authenticated requests.** A JWT-enabled API key rejects every request
+without a token.
+- A change that uses a JWT-enabled key, a `/token` endpoint or a JWT secret
+  sets an auth handler (A1, I17, RN1), and the handler reads the current user
+  when called rather than capturing one at creation (A3).
+- The JWT is fetched from the app's backend. It is never signed on the device,
+  and the signing secret never ships in the app (A22).
 
-**Configuration**
-- An EU project (anything mentioning `app.eu.iterable.com` or EU data
-  residency) with no `IterableDataRegion.EU` / `dataRegion` set before
-  initialization (A8, RN2).
-- A custom URL scheme handled in the app but missing from
-  `setAllowedProtocols` / `allowedProtocols` (A5, I25); a link handler the
-  config never sets (A20); a link the SDK and the app both claim (A24, I27).
-- `Handler.postDelayed`, `Thread.sleep` or timers used to order SDK calls
-  (A4).
-- `IterableConfig` mutated after initialization (A14).
-- The SDK or `google-services` plugin added to a library module instead of the
-  application module (A15).
-- React Native code calling native Android or iOS SDK methods, or bridge
-  methods `@iterable/react-native-sdk` does not export (RN4, RN5).
-- Expo: native `ios/` or `android/` edited by hand while `@iterable/expo-plugin`
-  owns them (RN8, RN9), or the two `@iterable/*` packages at versions that do
-  not move together (RN10).
+**One project, one data center.** EU projects (`app.eu.iterable.com`, EU data
+residency) must set the EU data region on the config before initialization;
+otherwise the SDK sends EU users' data to the US endpoint (A8, RN2).
 
-**Secrets and prerequisites**
-- An Iterable key or JWT secret written into a tracked file, including a
-  hardcoded fallback for a missing `local.properties` or env value (A16). The
-  defect is the key in source control (it leaks with the repository history
-  and cannot be rotated without a release), not the key in the compiled app,
-  which is normal for a *mobile* key. A server-side key or JWT signing secret
-  in any app file blocks the change; a mobile key in a tracked file is a
-  finding to fix before release (blocking if the repository is public).
-- A missing prerequisite faked to keep the build green: a placeholder
-  `google-services.json`, an invented API key, or the `google-services` plugin
-  commented out (A19).
+**Keys in the right place.**
+- Only the *mobile* API key belongs in the app. A server-side key or JWT
+  signing secret in any app file blocks the change.
+- Keys stay out of source control: no key literal in a tracked file and no
+  hardcoded fallback for a missing env or properties value (A16). A mobile key
+  in the compiled app is normal; in the repository it leaks with the history
+  and cannot be rotated without a release.
+
+**Messages and links back into the app.**
+- Any link scheme other than `https` (the app's own `myapp://`, `http`) is
+  listed in the config's allowed protocols, or the SDK drops the link before the
+  app's URL handler runs (A5, I25, RN23).
+- The app's URL handler answers "handled" for every URL the app owns, and only
+  Iterable tracking links go back to the SDK; otherwise a link bounces between
+  the SDK and the app (A24, I27, RN16).
+
+**Prerequisites are real.** A missing `google-services.json`, API key, APNs key
+or push integration is never faked to keep a build green: no placeholder file,
+no invented key, no build plugin commented out (A19).
 
 ## Threshold
 
 Report a rule only when the change itself introduces or leaves the defect on a
 path it touches. Absence is a finding only when the change takes on the
-feature: no `POST_NOTIFICATIONS` request matters in a change that adds push,
-not in a change to in-app messages. Do not report style, naming or Kotlin /
-Swift idiom; other lenses cover those.
+feature: no allowed protocol matters in a change that adds custom-scheme links,
+not in a change to event tracking. Do not report style or naming.
 
 ## Reporting
 
 - Quote the line (or name the missing call and the file it belongs in), give
-  the pitfall reference, and say what fails at runtime: "pushes are dropped
-  without an error on Android 13+", not "permission missing".
+  the pitfall reference, and say what fails at runtime: "events from the next
+  user land on the previous user's profile", not "logout incomplete".
 - SDK internals are not in the repository, so a reviewer cannot re-derive
   them from the diff. When the harm depends on SDK behavior, state the
-  mechanism from the pitfall write-up (what the SDK does, and when) as the
-  evidence, and cite the pitfall, rather than asserting the outcome.
-- Give the fix as the SDK's own call, matching the platform and language of
-  the change.
-- Severity: a silent production failure (missing auth handler, push
-  permission, data region, identity left set on logout, server key or JWT
-  secret in the app, faked prerequisite) blocks the change. The rest are
-  findings to fix before release.
+  mechanism from the pitfall write-up as the evidence and cite the pitfall.
+- Give the fix as the SDK's own call, in the platform and language of the
+  change.
+- Severity: a silent production failure (missing auth handler, wrong data
+  region, identity left set on logout, server key or JWT secret in the app,
+  faked prerequisite) blocks the change. The rest are findings to fix before
+  release.
