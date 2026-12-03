@@ -255,7 +255,11 @@ lenses:
 
 Evals live in `evals/`, generated from `eval/scenarios/*.yml` by
 `eval/tessl/convert.js`. Run them with `tessl eval run .` and summarize a run
-with `node eval/tessl/summarize.js <run.json> --misses`.
+with `node eval/tessl/summarize.js <run.json> --misses`. They measure the
+integration code and replies an agent writes, starting from a recorded scope
+and proven prerequisites, with and without the plugin. They are not device
+proof: no build runs, no key is real, and no push is sent. That remains the
+verify skills' job.
 
 ## What happens during Android push setup
 
