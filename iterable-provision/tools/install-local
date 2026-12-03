@@ -17,7 +17,7 @@ set -uo pipefail
 
 MKT=iterable-local
 PLUGIN=iterable-sdk
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 PLUGINS="$HOME/.claude/plugins"
 MKT_DIR="$PLUGINS/marketplaces/$MKT"
 CACHE_ROOT="$PLUGINS/cache/$MKT/$PLUGIN"
