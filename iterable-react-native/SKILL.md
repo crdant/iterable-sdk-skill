@@ -7,27 +7,24 @@ description: >-
   debugging, or extending any Iterable feature in a React Native app — Expo
   or bare workflow — including push notifications, in-app messages, mobile
   inbox, embedded messaging, JWT authentication, deep links, event tracking,
-  and user identity (setEmail / setUserId). Prefer this skill over the
-  model's memory of Iterable APIs and over the Android/iOS skills: the JS
-  surface is narrower than the native one, and native APIs are not reachable
-  from JavaScript. Ships version-pinned snippets and known foot-guns that
-  silently break integrations. When a prerequisite is missing rather than
-  wrong — no `google-services.json`, no Iterable mobile API key, no
-  configured push integration — that is `iterable-provision`, which creates
-  and proves them; never fabricate one here. To prove a push actually reaches
-  a device, use `iterable-android-verify` for an Android target or
-  `iterable-ios-verify` for an iOS target.
+  and user identity (setEmail / setUserId). Prefer this skill over memory
+  and over the Android/iOS skills: native APIs are not reachable from
+  JavaScript. Ships version-pinned snippets and silent-failure foot-guns.
+  A missing prerequisite (no `google-services.json`, Iterable mobile API
+  key, or push integration) belongs to `iterable-provision`; never fabricate
+  one. To prove a push reaches a device, use `iterable-android-verify` or
+  `iterable-ios-verify`.
 ---
 
 # Iterable React Native SDK
 
 ## Start here — do these in order, before anything else
 
-1. Find `<root>`: from the real path of this `SKILL.md` (`cd -P "$(dirname <this file>)" && pwd -P`), walk up to the first folder that contains `bin/agent`.
-2. From the app root, run `<root>/bin/agent preflight` before you ask anything or edit anything. It reads local files only.
+1. Find `<root>`: from the real path of this `SKILL.md` (`cd -P "$(dirname <this file>)" && pwd -P`), walk up to the first folder that contains `iterable-provision/bin/agent`.
+2. From the app root, run `<root>/iterable-provision/bin/agent preflight` before you ask anything or edit anything. It reads local files only.
 3. Do what its `next` says: open `next.open` if it is set, then run `next.commands` in order.
    - `scope`: Step 0 is not recorded. Put each screen to the developer with your question tool: `prompt` whole, the options as listed, several picks when `selection` is `multiple`. Run the commands of the options they pick: each prints another screen to put to them, or a `next.command` to run. An option with no commands says in `effect` what to do. Write no code until preflight returns another kind.
-   - `provision`: open `<root>/iterable-provision/SKILL.md` now and follow it. Its first command is `<root>/bin/agent question opening`. Write no code until it hands back, not even while the developer works in a dashboard.
+   - `provision`: open `<root>/iterable-provision/SKILL.md` now and follow it. Its first command is `<root>/iterable-provision/bin/agent question opening`. Write no code until it hands back, not even while the developer works in a dashboard.
    - `integrate`: run `next.commands`, then write the Android integration for preflight's recorded `scope` (Step 0).
    - `verify`: open `<root>/iterable-android-verify/SKILL.md` and follow it.
 4. Never write a placeholder, dummy, `.example` or hard-coded key, or a fake `google-services.json`. A missing input comes from provisioning, or you stop and say so.
@@ -65,8 +62,8 @@ cost the developer a permission prompt.
 
 ## Step 0 — Agree on scope BEFORE writing code
 
-`<root>/bin/agent preflight` returns `scope`, ahead of provisioning and code,
-until the developer has answered these. `<root>/bin/agent question scope` asks
+`<root>/iterable-provision/bin/agent preflight` returns `scope`, ahead of provisioning and code,
+until the developer has answered these. `<root>/iterable-provision/bin/agent question scope` asks
 them one screen at a time: the features, the identity (project type first),
 when the app already handles push itself whether to keep it, the Iterable
 project region (US or EU), and whether the Mobile key requires JWT (same
@@ -285,12 +282,12 @@ asks you to upload, and the dashboard steps that have no API — and proves each
 one with a live call. Announce the handoff in one line and route. Check it is
 installed. Resolve symlinks first: use the real path of this `SKILL.md` (`cd -P` /
 `pwd -P`), because a skill linked into `~/.cursor/skills` has no `bin/` above
-the link. Then walk up from it to the first directory containing a `bin/agent`; if there
+the link. Then walk up from it to the first directory containing `iterable-provision/bin/agent`; if there
 isn't one, this Preflight stops as written above.
 
 **Routing is not starting.** The first thing that skill does is run
-`<root>/bin/agent question opening` and put it to the developer before running anything
-else. Let it, and don't run `<root>/bin/agent` or `discover` yourself to save a step —
+`<root>/iterable-provision/bin/agent question opening` and put it to the developer before running anything
+else. Let it, and don't run `<root>/iterable-provision/bin/agent` or `discover` yourself to save a step —
 deciding provisioning is needed is not permission to begin it.
 
 Once its `next.kind` reaches `install_app` (or `run_app`) — the Google and Iterable
@@ -303,7 +300,7 @@ hand-editing `android/`. Show it as part of your one confirmed diff.
 **The Mobile key, in the same step.** The Android program keeps it in
 `.iterable/.env`, which the JavaScript app never reads. Deliver it with the iOS
 program's import, which runs before any Apple step and never prints the key: from the
-app root, run `<root>/bin/ios-provision import-from-android --confirm`. It writes
+app root, run `<root>/iterable-provision/bin/ios-provision import-from-android --confirm`. It writes
 `.iterable/rn/iterable.local.ts` (bare) or `EXPO_PUBLIC_ITERABLE_API_KEY` in
 `.env.local` (Expo) at mode `0600`, and starts the self-ignoring `.iterable/ios/`
 workspace the iOS phase reuses. On Expo it writes `.env.local` only when git already
@@ -726,7 +723,7 @@ and `[IterableAppIntegration userNotificationCenter:didReceiveNotificationRespon
   **App build** screen then finds it under the app's own `-derivedDataPath` and
   recommends binding it; run the option the developer picks, and never append
   `--app-path` by hand. When a run already exists, bind the rebuilt `.app` with
-  `<root>/bin/ios-prepare-proof restart --confirm --app-path <path>`. Never install a `.app` found with `find` or from another DerivedData
+  `<root>/iterable-provision/bin/ios-prepare-proof restart --confirm --app-path <path>`. Never install a `.app` found with `find` or from another DerivedData
   folder — it can be a stale build (pitfall #19). Never add
   `CODE_SIGNING_ALLOWED=NO`, `CODE_SIGNING_REQUIRED=NO` or `CODE_SIGN_IDENTITY=""`:
   an unsigned app carries no `aps-environment` and never gets a token

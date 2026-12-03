@@ -43,7 +43,7 @@ Inspect the app before invoking a program:
   Android first: provisioned, integrated, and proved by `iterable-android-verify`
   before its iOS target starts.
 - For a native iOS app, read
-  [`reference/ios.md`](reference/ios.md) and use `<root>/bin/ios-provision`.
+  [`reference/ios.md`](reference/ios.md) and use `<root>/iterable-provision/bin/ios-provision`.
   Conduct the interactive state machine in the main session. Do not hand the
   whole flow to a background agent: it cannot reliably own the developer's
   selectors and credential handoffs. The shipped `ios-provisioner` may be used
@@ -142,14 +142,14 @@ Do not run the Android gate ladder against an iOS project. Its Firebase,
 
 ## Android provisioning
 
-This skill drives a program. You are not the state machine — `<root>/bin/agent` is. It
+This skill drives a program. You are not the state machine — `<root>/iterable-provision/bin/agent` is. It
 reads the world, decides the single next action, and tells you who owns it. Your
 job is to run it, do what `next` says, and run it again.
 
 **You never grade your own work.** The scripts that change things and the ladder
 that checks them are separate programs on purpose: a front end that both acts and
 reports its own success is exactly the false green this tool exists to prevent.
-When you have done something, re-run `<root>/bin/agent` and believe its answer, not your
+When you have done something, re-run `<root>/iterable-provision/bin/agent` and believe its answer, not your
 recollection of what you just did.
 
 ## Finding the scripts
@@ -158,7 +158,7 @@ Hosts copy a plugin into a cache on install and set no environment variable, so 
 path here is stable. Resolve symlinks first: use the real path of this `SKILL.md` (`cd -P` /
 `pwd -P`), because a skill linked into `~/.cursor/skills` has no `bin/` above
 the link. Start in the directory containing it and walk up
-until you reach the first directory containing a `bin/agent`. Call that `<root>`.
+until you reach the first directory containing `iterable-provision/bin/agent`. Call that `<root>`.
 
 If you reach the filesystem root without finding it, the install is
 incomplete. Say so and stop. Do not guess at a path, and do not reimplement any of
@@ -170,7 +170,7 @@ This section is the Android program's; the iOS path starts as *Choose the platfo
 running a ladder* says. On Android, the first command is not the ladder. It is the question that asks whether to start one:
 
 ```
-<root>/bin/agent question opening
+<root>/iterable-provision/bin/agent question opening
 ```
 
 **Ask it, and wait for an answer, before you run any other command here.** It spends no
@@ -183,7 +183,7 @@ prints a scope screen (**Features**, **Identity**, region, JWT, then the **Scope
 summary) instead of the setup question, and a status read reports `next.kind: scope`.
 Put each one to the developer, run the commands of the options they pick, and follow each
 `next.command` until **Keep these answers** records it (`agent scope confirm`) and
-preflight names provisioning. Then run `<root>/bin/agent question opening` again: with
+preflight names provisioning. Then run `<root>/iterable-provision/bin/agent question opening` again: with
 the scope confirmed it is the setup question. Never record a scope answer the developer
 did not pick.
 
@@ -202,7 +202,7 @@ Once they have said yes, run it **from the developer's project directory**, by a
 path:
 
 ```
-<root>/bin/agent
+<root>/iterable-provision/bin/agent
 ```
 
 You keep using `<root>/…` for everything you run yourself: it is absolute, so it does
@@ -236,7 +236,7 @@ A few steps are the developer's *decision* rather than their work. On those,
 instruction: **ask it, do not answer it.** Later steps of a walk come one at a time:
 
 ```
-<root>/bin/agent question iterable_step 2
+<root>/iterable-provision/bin/agent question iterable_step 2
 ```
 
 Render it as one `AskUserQuestion`:
@@ -315,7 +315,7 @@ that is one of the two answers, and presenting it as the next step answers for t
 takes a decision that is theirs; relaying the handoff because the chat felt like work does
 the same thing in the other direction.
 
-Once they have chosen the chat, `setup.handoff_command` is `null` and `<root>/bin/handoff`
+Once they have chosen the chat, `setup.handoff_command` is `null` and `<root>/iterable-provision/bin/handoff`
 prints where the run has got to and what the next part needs — not the terminal block. So
 there is nothing left to reach for there, and nothing to relay that contradicts what they
 answered. None of these boxes tells anybody to run a command, and they are not meant to:
@@ -324,13 +324,13 @@ knowing the run reached this point and what they are being asked to let you do n
 
 Once they have chosen the terminal, `next.kind` is `run_in_terminal`:
 
-1. Run `next.command` (`<root>/bin/handoff`) and relay its block **verbatim**. It
+1. Run `next.command` (`<root>/iterable-provision/bin/handoff`) and relay its block **verbatim**. It
    contains the two lines they type, what the wizard will ask them, and how to come
    back. Do not retype the command and do not drop the last part.
 2. Say plainly that you will wait, and **stop**. Do not run provisioning commands
    while they are in the terminal, and do not start writing integration code that
    depends on what the wizard is about to produce.
-3. When they come back — whether it worked or not — run `<root>/bin/agent` again and
+3. When they come back — whether it worked or not — run `<root>/iterable-provision/bin/agent` again and
    read the result off disk. **Never ask them to paste or retype anything**; the
    workspace is in their repo and it is the authority on what happened.
 
@@ -355,7 +355,7 @@ relay the block, do not look for a flag that gets you past it, and never set
 | `authenticate` | Ask `next.question`; its first option carries `gcloud auth login` as a `relay`. They run it themselves, in their own terminal. You never handle their Google credentials. |
 | `choose_target` | **Ask `next.question` before you run anything.** Listing their projects is the first thing here that spends their Google credentials, and it prints their whole Firebase estate into this conversation. A signed-in `gcloud` is a capability, not a permission — so `discover` refuses with exit `10` until the yes is recorded, and its first option is what records it. Once they agree, run both commands that option carries — then ask the *same kind again*. With a listing on disk it comes back as the picker: their real projects, the one that already has their package ranked first because it is the path that creates nothing, and a free-text option for the rest. **Do not write that menu yourself.** With a project already chosen the same kind asks which app instead. |
 | `project_unreachable` | Relay `next.summary` verbatim — it is a permissions answer from Google, not something to work around — and then ask `next.question`, which offers aiming somewhere else. A typo'd project id and a project they have no access to look identical from here, and both are answered at that screen. |
-| `register_app` | Their project has no Android app for this package. Ask `next.question` — this is the one change the limits promise never happens unless they ask outright, so its yes is separate from the provisioning yes and recorded with `<root>/bin/agent approve create-app`. Never `CREATE_APP=1`. |
+| `register_app` | Their project has no Android app for this package. Ask `next.question` — this is the one change the limits promise never happens unless they ask outright, so its yes is separate from the provisioning yes and recorded with `<root>/iterable-provision/bin/agent approve create-app`. Never `CREATE_APP=1`. |
 | `iterable_keys` | Four steps in their Iterable account that only they can do. Ask `next.question`, then walk them **one at a time** — see *The four Iterable steps* below. The two keys reach the workspace with `iterable-keys --take server\|mobile`, off their clipboard; never into this conversation. |
 | `install_app` / `run_app` | The Google and Iterable halves are green. If the app has no Iterable integration yet, continue as *Where this goes next* says first. Otherwise this is the Android device half—hand off to `iterable-android-verify`. Until a device is on record `next.question` is the device picker, worth asking even when only one is attached: a phone left plugged in to charge is "the only device", takes the proof push, and the developer watching an emulator reports that nothing arrived. The verifier may open the selected app after installation; signing in and allowing notifications still happen inside their app, by their hand. |
 | `send_proof` | The Android device half—hand off to `iterable-android-verify`. |
@@ -374,8 +374,8 @@ table and running it anyway is the one shortcut this skill exists to prevent.
 | `next.kind` | What you do |
 |---|---|
 | `approve_firebase` | Nothing has touched their project yet, and nothing will until they say yes. See *Asking before you change their project*. |
-| `register_app` | Their Firebase project has no Android app, so there is no `google-services.json` to download and nothing downstream can work. Ask `next.question`; a yes runs `<root>/bin/agent approve create-app`, which is scoped to that one project. **Never `CREATE_APP=1`** — that is the environment's flag, for a pipeline with no human in it, and setting it yourself is you answering the one question the stated limits promise is theirs. **This is the state that must never turn into a workaround** — if the answer is no, hand it back rather than writing code around the missing file. |
-| `provision` | Show `next.summary`, then run `<root>/bin/onboard --apply`. It enables Firebase on the project, registers the Android app if that yes is on record, creates the service account, binds the send-push role and nothing more, downloads `google-services.json`, and ends by re-running the ladder. Their yes is already recorded by this point — do not ask twice. **This is also where `register_app` goes once they have said yes to it**: the same state comes back as `provision`, because registering the app is this script's job and no question's. If you are being asked `register_app` again after a yes, something is wrong — report it rather than re-asking. |
+| `register_app` | Their Firebase project has no Android app, so there is no `google-services.json` to download and nothing downstream can work. Ask `next.question`; a yes runs `<root>/iterable-provision/bin/agent approve create-app`, which is scoped to that one project. **Never `CREATE_APP=1`** — that is the environment's flag, for a pipeline with no human in it, and setting it yourself is you answering the one question the stated limits promise is theirs. **This is the state that must never turn into a workaround** — if the answer is no, hand it back rather than writing code around the missing file. |
+| `provision` | Show `next.summary`, then run `<root>/iterable-provision/bin/onboard --apply`. It enables Firebase on the project, registers the Android app if that yes is on record, creates the service account, binds the send-push role and nothing more, downloads `google-services.json`, and ends by re-running the ladder. Their yes is already recorded by this point — do not ask twice. **This is also where `register_app` goes once they have said yes to it**: the same state comes back as `provision`, because registering the app is this script's job and no question's. If you are being asked `register_app` again after a yes, something is wrong — report it rather than re-asking. |
 
 ## Asking before you change their project
 
@@ -391,18 +391,18 @@ When `next.kind` is `approve_firebase`:
 2. Say what it will not do: touch an app, integration or credential they already
    have; create a Firebase project or register an app unless they ask outright; ask
    for or type a password. Say that the JSON key it creates is a long-lived
-   credential until they delete it, and that `<root>/bin/teardown` removes everything
+   credential until they delete it, and that `<root>/iterable-provision/bin/teardown` removes everything
    it added.
 3. Ask **one** `AskUserQuestion` — *Go ahead* / *Not yet, I have questions*. Then
    wait. **No is a complete answer**: if they decline, say what stops (the Google
    half, and the push proof with it) and leave the project alone. Do not re-ask later
    in the run.
-4. On yes, run `approval.command` (`<root>/bin/agent approve firebase`) and carry on.
+4. On yes, run `approval.command` (`<root>/iterable-provision/bin/agent approve firebase`) and carry on.
 
 **Never run that command on their behalf**, and never pass `APPROVED=1` yourself —
 it is the CI form of the answer, for a job with no human in it. Recording a yes
 nobody gave is the worst thing you can do in this skill. You do not need to police
-the rest: `<root>/bin/provision` checks the record itself and exits `10` without
+the rest: `<root>/iterable-provision/bin/provision` checks the record itself and exits `10` without
 making a single call to Google if the yes is missing. The approval covers one
 project; choosing a different one puts you back here, correctly.
 
@@ -484,7 +484,7 @@ between is to keep it to **one step per message**.
 these four cannot be automated, and that the keys never come through this conversation.
 Ask it. Then, for each step the chain gives you:
 
-1. Run `<root>/bin/agent question iterable_step N`. Its `prompt` **is** the step — the
+1. Run `<root>/iterable-provision/bin/agent question iterable_step N`. Its `prompt` **is** the step — the
    numbered clicks, the URL, and the one or two arrows that matter — with the question as
    its last line, so pass it to `AskUserQuestion` whole, as it came out; its `context`
    is the relay instruction, printed above the selector as usual. Do not summarise it, do not retype the URLs, do
@@ -516,14 +516,14 @@ No clipboard on their machine? Then they put the two values on `ITBL_SERVER_KEY`
 `ITBL_MOBILE_KEY` in `.iterable/.env` themselves, or run the terminal walk. Both are
 fallbacks; neither is the first thing you offer.
 
-When they say step 4 is done, re-run `<root>/bin/agent`. Both keys get spent on a
+When they say step 4 is done, re-run `<root>/iterable-provision/bin/agent`. Both keys get spent on a
 real call and the test user is looked up by name, so nothing here rests on anyone's
 word. A key that works for one endpoint and not the other means the two are
 swapped — a common mistake, and the check tells them apart.
 
 ## Secrets
 
-`<root>/bin/iterable-keys --step N` prints one dashboard step and, the first time,
+`<root>/iterable-provision/bin/iterable-keys --step N` prints one dashboard step and, the first time,
 writes `.iterable/.env` at mode 0600 with three empty names — never overwriting a
 value, because an Iterable key is shown once. Without arguments and without a terminal
 it prints all four at once — that is the form for a script, not for a conversation.
@@ -540,8 +540,8 @@ carries the same clicks in its `prompt`, from the same source.
   a good key from a bad one goes red rather than green.
 - The service-account key at `.iterable/artifacts/sa-key.json` is a long-lived
   credential. Its path is the only thing you ever mention about it. The developer
-  uploads that file to Iterable themselves; `<root>/bin/wizard` offers to delete it
-  afterwards, and `<root>/bin/teardown` removes it from Google.
+  uploads that file to Iterable themselves; `<root>/iterable-provision/bin/wizard` offers to delete it
+  afterwards, and `<root>/iterable-provision/bin/teardown` removes it from Google.
 
 ## The notice, in the tool's words and not yours
 
@@ -585,7 +585,7 @@ Both are human steps, so they are the two most worth saying out loud:
   to `setEmail()`, or to `setUserId()` when its users have no email; step 4 takes either.
   Any other value files the token under one identity and sends the proof to another,
   which reads precisely like a broken integration. If the app has already run,
-  `<root>/bin/iterable-keys` reads what it actually registered out of the SDK's own
+  `<root>/iterable-provision/bin/iterable-keys` reads what it actually registered out of the SDK's own
   request log and offers that — prefer it over anyone's memory.
 - **Never change the app's identity to fit the proof**, and never invent an email
   address (such as `<id>@<app>.local`) for a user who has none. That changes the identity
@@ -598,7 +598,7 @@ installed — the Google and Iterable halves are green (G0–G12) and
 `.iterable/artifacts/google-services.json` exists. Do not wait for `done`: that means a
 push reached the device, which cannot happen before the integration is written. Announce
 the transition in one line and continue into the platform skill — `iterable-android` or
-`iterable-react-native` — at its *Start here*: `<root>/bin/agent preflight` names the
+`iterable-react-native` — at its *Start here*: `<root>/iterable-provision/bin/agent preflight` names the
 commands that place the files, or the scope still to record. Do not ask whether to continue.
 
 The platform skill owns copying `.iterable/artifacts/google-services.json` into

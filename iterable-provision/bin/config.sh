@@ -3,8 +3,8 @@
 
 set -uo pipefail
 
-BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOOL_ROOT="$(cd "$BIN/.." && pwd)"
+BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+TOOL_ROOT="$(cd "$BIN/../.." && pwd -P)"
 
 # The workspace belongs to the project being integrated, not to this tool. A host
 # copies a plugin into a cache that may be read-only and is erased on update, so a

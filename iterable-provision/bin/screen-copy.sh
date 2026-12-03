@@ -6,7 +6,7 @@
 # editing it, but only four level-two sections and Label/Description under stable option
 # ids are structural. Everything else is prose.
 
-SCREEN_COPY_ROOT="${SCREEN_COPY_ROOT:-${TOOL_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}/copy/screens}"
+SCREEN_COPY_ROOT="${SCREEN_COPY_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/copy/screens}"
 
 screen_copy_file() { printf '%s/%s.md' "$SCREEN_COPY_ROOT" "$1"; }
 

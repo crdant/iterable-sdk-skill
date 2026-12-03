@@ -2,8 +2,8 @@
 
 set -uo pipefail
 
-BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOOL_ROOT="$(cd "$BIN/.." && pwd)"
+BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+TOOL_ROOT="$(cd "$BIN/../.." && pwd -P)"
 source "$BIN/ios-simulator.sh"
 source "$BIN/ios-project.sh"
 source "$BIN/ios-app-check.sh"

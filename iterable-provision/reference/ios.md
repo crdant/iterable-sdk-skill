@@ -6,7 +6,7 @@ external setup and the evidence about it.
 
 ## What the tool does and does not do
 
-`<root>/bin/ios-provision` provides read-only status, tool-authored screens,
+`<root>/iterable-provision/bin/ios-provision` provides read-only status, tool-authored screens,
 the recorded Apple setup handoff, APNs-key import and validation, an optional
 App Store Connect Team-key path, and secure Iterable key capture and
 validation. It needs only `node`, `curl`, `xcodebuild`, `openssl`, and
@@ -48,7 +48,7 @@ screenshots, or Git; only its file path moves through the conversation.
 ## Find the program
 
 Starting in the directory containing this file, walk up to the first directory
-containing `bin/ios-provision`; call it `<root>`. Run every command from the
+containing `iterable-provision/bin/ios-provision`; call it `<root>`. Run every command from the
 developer's iOS app directory. The ignored workspace is
 `.iterable/ios/` in that app.
 
@@ -59,7 +59,7 @@ developer's iOS app directory. The ignored workspace is
 Run the local-only status from the app:
 
 ```text
-<root>/bin/ios-provision status
+<root>/iterable-provision/bin/ios-provision status
 ```
 
 It inspects local tools, the app's build settings, and the ignored local
@@ -181,7 +181,7 @@ different secrets.
 The final `confirm_scope` question records the proposed choices:
 
 ```text
-<root>/bin/ios-provision record-scope --from-answers --confirm
+<root>/iterable-provision/bin/ios-provision record-scope --from-answers --confirm
 ```
 
 Do not compose that command with guessed values. Until its option is selected,
@@ -276,7 +276,7 @@ choice, and copy action. After the developer copies the key, its capture option
 runs:
 
 ```text
-<root>/bin/ios-provision capture-mobile \
+<root>/iterable-provision/bin/ios-provision capture-mobile \
   --region US|EU \
   --jwt-enabled true|false \
   --confirm
@@ -301,7 +301,7 @@ workspace.
 Next, prove that the value is a Mobile key for the recorded region:
 
 ```text
-<root>/bin/ios-provision validate-mobile
+<root>/iterable-provision/bin/ios-provision validate-mobile
 ```
 
 The probe sends an empty body to the device-registration endpoint, so an
@@ -326,8 +326,8 @@ screen. Create and copy a dedicated Server-side key, then run the option's
 commands:
 
 ```text
-<root>/bin/ios-provision capture-server --confirm
-<root>/bin/ios-provision validate-server
+<root>/iterable-provision/bin/ios-provision capture-server --confirm
+<root>/iterable-provision/bin/ios-provision validate-server
 ```
 
 This key remains only in the ignored mode-`0600` provisioning workspace. It
@@ -457,7 +457,7 @@ The `import_apns` screen asks for the absolute path to the downloaded
 `AuthKey_<KEYID>.p8` as its free-text answer and runs:
 
 ```text
-<root>/bin/ios-provision import-apns --file '<path>' [--team-id <team-id>] --confirm
+<root>/iterable-provision/bin/ios-provision import-apns --file '<path>' [--team-id <team-id>] --confirm
 ```
 
 The Key ID comes from the `AuthKey_<KEYID>.p8` file name and the Team ID from
@@ -476,7 +476,7 @@ replace a different recorded path unless the replace step runs it with
 Next comes `validate_apns`, a tool step:
 
 ```text
-<root>/bin/ios-provision validate-apns
+<root>/iterable-provision/bin/ios-provision validate-apns
 ```
 
 It signs an ES256 provider token with the key (header `kid` = Key ID, claim
@@ -585,8 +585,8 @@ Start the independent proof. Provisioning has already kept the Server-side key
 out of the app and validated it:
 
 ```text
-<root>/bin/ios-verify inspect
-<root>/bin/ios-prepare-proof status
+<root>/iterable-provision/bin/ios-verify inspect
+<root>/iterable-provision/bin/ios-prepare-proof status
 ```
 
 `ios-verify inspect` reads the existing app without replaying integration.
@@ -636,15 +636,15 @@ follow `iterable-ios/guides/runtime-proof.md`. Launch the installed app whose
 bundle, version, and build match the recorded artifact:
 
 ```text
-<root>/bin/ios-launch --phase initial
+<root>/iterable-provision/bin/ios-launch --phase initial
 # Instrumented identity-restoration proof only:
-<root>/bin/ios-launch --phase restore
+<root>/iterable-provision/bin/ios-launch --phase restore
 ```
 
 Then hand off to `iterable-ios-verify`:
 
 ```text
-<root>/bin/ios-verify status
+<root>/iterable-provision/bin/ios-verify status
 ```
 
 The verifier re-authenticates the Server-side key live with an invalid control
@@ -661,7 +661,7 @@ If a recorded event count is higher than expected, restart the proof before
 reviewing app code:
 
 ```text
-<root>/bin/ios-prepare-proof restart --confirm
+<root>/iterable-provision/bin/ios-prepare-proof restart --confirm
 ```
 
 The verifier cannot distinguish a repeated manual action from duplicate event
@@ -671,15 +671,15 @@ Standard proof sends through `ios-prove`, once, when the verifier's
 `next.command` names it:
 
 ```text
-<root>/bin/ios-prove --confirm
+<root>/iterable-provision/bin/ios-prove --confirm
 ```
 
 Instrumented runs only: the separate sender actor sends the user-targeted
 marker:
 
 ```text
-<root>/bin/ios-observe inspect --kind notifications --purpose pre-send
-<root>/bin/ios-send target --recipient initial --confirm
+<root>/iterable-provision/bin/ios-observe inspect --kind notifications --purpose pre-send
+<root>/iterable-provision/bin/ios-send target --recipient initial --confirm
 ```
 
 The sender enforces a fresh SpringBoard preparation receipt. It writes a
@@ -691,19 +691,19 @@ For an instrumented logout/account-isolation benchmark, the second-user control
 is:
 
 ```text
-<root>/bin/ios-send target --recipient switch --confirm
+<root>/iterable-provision/bin/ios-send target --recipient switch --confirm
 ```
 
 After the matching notification is visible, use:
 
 ```text
-<root>/bin/ios-observe delivery --kind user-targeted
+<root>/iterable-provision/bin/ios-observe delivery --kind user-targeted
 ```
 
 Instrumented account isolation additionally uses:
 
 ```text
-<root>/bin/ios-observe delivery --kind user-targeted-switch
+<root>/iterable-provision/bin/ios-observe delivery --kind user-targeted-switch
 ```
 
 Iterable's dashboard direct Test Push is optional diagnosis only. It has no

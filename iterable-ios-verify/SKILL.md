@@ -17,7 +17,7 @@ Resolve symlinks first: use the real path of this `SKILL.md` (`cd -P` /
 `pwd -P`), because a skill linked into `~/.cursor/skills` has no `bin/` above
 the link.
 Start in the directory containing it and walk up to the first
-directory containing `bin/ios-verify`; call that `<root>`. If you reach the
+directory containing `iterable-provision/bin/ios-verify`; call that `<root>`. If you reach the
 filesystem root without finding it, the install is incomplete—say so and stop.
 Never reimplement a gate by hand: a check you improvise is one nobody has
 tested.
@@ -25,7 +25,7 @@ tested.
 Run the verifier first:
 
 ```text
-<root>/bin/ios-verify status
+<root>/iterable-provision/bin/ios-verify status
 ```
 
 When no proof run exists, `next.kind` is `prepare_proof` and `next.question`
@@ -101,7 +101,7 @@ evaluation run, or callback-level diagnostics. Record that internal override
 with:
 
 ```text
-<root>/bin/ios-prepare-proof answer --field proof-mode --value instrumented
+<root>/iterable-provision/bin/ios-prepare-proof answer --field proof-mode --value instrumented
 ```
 
 Instrumented proof requires the debug-only runtime-proof harness and can prove
@@ -211,8 +211,8 @@ Before requesting any manual app action, use the exact purpose-scoped
 non-interactive inspection command emitted by the verifier, for example:
 
 ```text
-<root>/bin/ios-observe inspect --kind app --purpose identity
-<root>/bin/ios-observe inspect --kind app --purpose registration
+<root>/iterable-provision/bin/ios-observe inspect --kind app --purpose identity
+<root>/iterable-provision/bin/ios-observe inspect --kind app --purpose registration
 ```
 
 Do not reuse an identity inspection for notification registration. These

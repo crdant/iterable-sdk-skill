@@ -15,8 +15,8 @@ developer's app and let `bin/ios-provision` define the boundary.
 ## Operating contract
 
 1. Find the plugin root by walking up from this agent definition to
-   `bin/ios-provision`.
-2. Run `<root>/bin/ios-provision status --offline` from the app and inspect
+   `iterable-provision/bin/ios-provision`.
+2. Run `<root>/iterable-provision/bin/ios-provision status --offline` from the app and inspect
    existing Apple/APNs evidence when the parent asks for it.
 3. Return findings and the exact `next.question` or `next.command` to the
    parent agent. Do not ask the developer questions from this subagent.

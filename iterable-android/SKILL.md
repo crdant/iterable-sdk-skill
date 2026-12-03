@@ -21,11 +21,11 @@ description: >-
 
 ## Start here — do these in order, before anything else
 
-1. Find `<root>`: from the real path of this `SKILL.md` (`cd -P "$(dirname <this file>)" && pwd -P`), walk up to the first folder that contains `bin/agent`.
-2. From the app root, run `<root>/bin/agent preflight` before you ask anything or edit anything. It reads local files only.
+1. Find `<root>`: from the real path of this `SKILL.md` (`cd -P "$(dirname <this file>)" && pwd -P`), walk up to the first folder that contains `iterable-provision/bin/agent`.
+2. From the app root, run `<root>/iterable-provision/bin/agent preflight` before you ask anything or edit anything. It reads local files only.
 3. Do what its `next` says: open `next.open` if it is set, then run `next.commands` in order.
    - `scope`: Step 0 is not recorded. Put each screen to the developer with your question tool: `prompt` whole, the options as listed, several picks when `selection` is `multiple`. Run the commands of the options they pick: each prints another screen to put to them, or a `next.command` to run. An option with no commands says in `effect` what to do. Write no code until preflight returns another kind.
-   - `provision`: open `<root>/iterable-provision/SKILL.md` now and follow it. Its first command is `<root>/bin/agent question opening`. Write no code until it hands back, not even while the developer works in a dashboard.
+   - `provision`: open `<root>/iterable-provision/SKILL.md` now and follow it. Its first command is `<root>/iterable-provision/bin/agent question opening`. Write no code until it hands back, not even while the developer works in a dashboard.
    - `integrate`: run `next.commands`, then write the integration for preflight's recorded `scope` (Step 0).
    - `verify`: open `<root>/iterable-android-verify/SKILL.md` and follow it.
 4. Never write a placeholder, dummy, `.example` or hard-coded key, or a fake `google-services.json`. A missing input comes from provisioning, or you stop and say so.
@@ -46,8 +46,8 @@ human readers but omit several silent-failure traps documented in
 
 ## Step 0 — Agree on scope BEFORE writing code
 
-`<root>/bin/agent preflight` returns `scope`, ahead of provisioning and code,
-until the developer has answered these. `<root>/bin/agent question scope` asks
+`<root>/iterable-provision/bin/agent preflight` returns `scope`, ahead of provisioning and code,
+until the developer has answered these. `<root>/iterable-provision/bin/agent question scope` asks
 them one screen at a time: the features, the identity (project type first),
 when the app already handles push itself whether to keep it, the Iterable
 project region (US or EU), and whether the Mobile key requires JWT (same
@@ -304,16 +304,16 @@ instead of trusting that it was done. Announce the handoff in one line and route
 don't stall on "shall I continue?", and don't wait for them to come back with files.
 
 **Routing is not starting.** The first thing that skill does is run
-`<root>/bin/agent question opening` and put it to the developer — what the job is, what
+`<root>/iterable-provision/bin/agent question opening` and put it to the developer — what the job is, what
 it reads, what it will not do — before it runs anything else. Let it. Do not run
-`<root>/bin/agent`, `discover`, or any other command there yourself to save a step:
+`<root>/iterable-provision/bin/agent`, `discover`, or any other command there yourself to save a step:
 deciding that provisioning is needed is not permission to begin it, and a project picker
 is not a consent screen.
 
 Check it is installed. Resolve symlinks first: use the real path of this `SKILL.md` (`cd -P` /
 `pwd -P`), because a skill linked into `~/.cursor/skills` has no `bin/` above
 the link. Then walk up from it to the first directory
-containing a `bin/agent`. If there isn't one, this Preflight stops as written
+containing `iterable-provision/bin/agent`. If there isn't one, this Preflight stops as written
 below, and the table of dashboard paths is what you give them.
 
 Once provisioning's `next.kind` reaches `install_app` (or `run_app`) — the Google
