@@ -506,8 +506,11 @@ Expo). Rule 8 applies whenever the app already sends push of its own.
    scheme or tracking domain that comes straight back through your `Linking`
    listener — a loop (pitfall #16). Pass a URL to `handleAppLink` only when it
    is `https`, on your tracking domain, with an `/a/` path, and wire `Linking`
-   only after `await Iterable.initialize(...)`. On Expo the plugin does **not**
-   configure deep links (pitfall #17). See [Deep links](#deep-links).
+   only after `await Iterable.initialize(...)`. Any scheme other than `https`
+   (your own `myapp://`, `http`) must be listed in `config.allowedProtocols`,
+   or the native SDK drops the link before `urlHandler` runs (pitfall #23). On
+   Expo the plugin does **not** configure deep links (pitfall #17). See
+   [Deep links](#deep-links).
 
 ---
 
@@ -578,6 +581,7 @@ export async function initializeIterable(apiKey, { userId, routeUrl }) {
   const config = new IterableConfig();
   // config.dataRegion = IterableDataRegion.EU; // EU projects (pitfall #2)
   // config.authHandler = () => fetchJwtForCurrentUser(); // JWT keys (pitfall #1)
+  config.allowedProtocols = ['myapp']; // every non-https scheme your links use (pitfall #23)
   config.urlHandler = (url, context) => routeUrl(url); // rule 9
   await Iterable.initialize(apiKey, config); // native init returned, not in-app ready (pitfall #6)
   if (userId) {
@@ -774,6 +778,11 @@ iOS SDK version it ships (above) wins over the iOS skill's pin.
 
 Only when deep links are in scope.
 
+- **Non-`https` schemes need `allowedProtocols`.** Before calling `urlHandler`,
+  the native SDK on both platforms checks the scheme: only `https` and the
+  schemes in `config.allowedProtocols` (default `[]`) pass, compared
+  case-sensitively. A `myapp://product/123` push with the list unset opens the
+  app and never reaches JavaScript (pitfall #23). Set it before `initialize`.
 - **What `urlHandler`'s answer does.** With a JS `urlHandler` set, the native
   side always reports the URL as handled and hands it to JavaScript; on Android
   the SDK waits `config.androidWakeDelayMs` (default **1000 ms**) before calling

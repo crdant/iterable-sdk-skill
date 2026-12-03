@@ -541,3 +541,18 @@ Pitfall 15 applies to **both** workflows — any app that already sends push.
   `didFinishLaunchingWithOptions`:
   `UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in }`
   (the `SKILL.md` → Bare iOS snippet). No permission package. Expo: pitfall #14.
+
+## 23. A URL scheme is missing from `allowedProtocols`
+
+- **Symptom:** Tapping a push, in-app or embedded link such as
+  `myapp://product/123` opens the app on its home screen; `urlHandler` is never
+  called and nothing routes.
+- **Cause:** `IterableConfig.allowedProtocols` is passed to the native SDKs,
+  which check the scheme before handing the URL to JavaScript. Only `https`
+  and the listed schemes pass; the default is an empty array, so `http` and
+  every custom scheme are dropped. The comparison is case-sensitive.
+- **Fix:** `config.allowedProtocols = ['myapp', 'http'];` (exact case, every
+  non-`https` scheme your links use) before `await Iterable.initialize(...)`,
+  with the scheme also registered natively (Android intent filter, iOS
+  `CFBundleURLTypes`). Use a custom action, not a URL, for `tel:` / `mailto:`.
+
