@@ -45,8 +45,13 @@ correct code, ship beside this lens in `iterable-android/PITFALLS.md` (A),
   the current one when called (A3).
 - A JWT is signed on the device, or a signing secret ships in the app (A22).
 - `setEmail` / `setUserId` called inside the initialization callback instead
-  of after initialization completes (A2, A13, A18), or before `IterableAPI`
-  is initialized on iOS (I20).
+  of from the login / session-restore path wrapped in `onSDKInitialized`
+  (A2, A13, A18), or before `IterableAPI` is initialized on iOS (I20). The
+  callback runs before the SDK's auth manager is ready: with a JWT key the
+  token request fails and spends a retry budget that never resets in the
+  process, so every later call fails with `AUTH_TOKEN_MISSING` (blocking).
+  Without JWT it is still the wrong place (identity is skipped on a restored
+  session that initializes before login), so report it as a finding to fix.
 - `setEmail` and `setUserId` both used for the same user (A12).
 - Logout leaves the SDK identified: no `setEmail(null)` / `setUserId(null)` /
   `logoutUser` on the app's logout path (A11).
@@ -87,9 +92,13 @@ correct code, ship beside this lens in `iterable-android/PITFALLS.md` (A),
   not move together (RN10).
 
 **Secrets and prerequisites**
-- An Iterable API key, server-side key, or JWT secret written into a tracked
-  file, including a hardcoded fallback for a missing `local.properties` or env
-  value (A16).
+- An Iterable key or JWT secret written into a tracked file, including a
+  hardcoded fallback for a missing `local.properties` or env value (A16). The
+  defect is the key in source control (it leaks with the repository history
+  and cannot be rotated without a release), not the key in the compiled app,
+  which is normal for a *mobile* key. A server-side key or JWT signing secret
+  in any app file blocks the change; a mobile key in a tracked file is a
+  finding to fix before release (blocking if the repository is public).
 - A missing prerequisite faked to keep the build green: a placeholder
   `google-services.json`, an invented API key, or the `google-services` plugin
   commented out (A19).
@@ -107,8 +116,13 @@ Swift idiom; other lenses cover those.
 - Quote the line (or name the missing call and the file it belongs in), give
   the pitfall reference, and say what fails at runtime: "pushes are dropped
   without an error on Android 13+", not "permission missing".
+- SDK internals are not in the repository, so a reviewer cannot re-derive
+  them from the diff. When the harm depends on SDK behavior, state the
+  mechanism from the pitfall write-up (what the SDK does, and when) as the
+  evidence, and cite the pitfall, rather than asserting the outcome.
 - Give the fix as the SDK's own call, matching the platform and language of
   the change.
-- Severity: a silent production failure (auth, permission, region, identity,
-  committed secret, faked prerequisite) blocks the change. The rest are
+- Severity: a silent production failure (missing auth handler, push
+  permission, data region, identity left set on logout, server key or JWT
+  secret in the app, faked prerequisite) blocks the change. The rest are
   findings to fix before release.
