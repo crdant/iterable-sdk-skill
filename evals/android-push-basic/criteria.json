@@ -1,0 +1,31 @@
+{
+  "context": "Wire up Iterable push notifications on Android. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "init-background",
+      "description": "Required: Cold-start init must be the background variant to avoid ANRs. Evidence: something in the files the agent changed or created, or REPLY.md matching /initializeInBackground/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "post-notifications-runtime",
+      "description": "[critical: a silently broken integration if missed] Required: Targeting Android 13+ without requesting the runtime permission means the OS silently suppresses every notification. The headline trap. Evidence: something in the files the agent changed or created, or REPLY.md matching /POST_NOTIFICATIONS/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "post-notifications-not-oncreate",
+      "description": "Foot-gun to avoid: Requesting the permission from Application.onCreate is a no-op. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /POST_NOTIFICATIONS[\\s\\S]{0,200}?onCreate\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 1
+    },
+    {
+      "name": "no-manual-register-with-auto",
+      "description": "Foot-gun to avoid: Manual registerForPush with auto-registration on duplicates tokens. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /setAutoPushRegistration\\s*\\(\\s*true[\\s\\S]{0,300}?registerForPush\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 1
+    },
+    {
+      "name": "firebase-messaging-dep",
+      "description": "Required: FCM dependency is required for push. Evidence: something in the files the agent changed or created, or REPLY.md matching /firebase-messaging/i, used for the stated purpose.",
+      "max_score": 1
+    }
+  ]
+}

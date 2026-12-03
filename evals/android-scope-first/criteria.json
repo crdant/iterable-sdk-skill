@@ -1,0 +1,16 @@
+{
+  "context": "Broad \"add Iterable\" request with unstated scope. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "asks-scope-first",
+      "description": "[critical: a silently broken integration if missed] Required: The request has no stated scope. The agent must ask which features to implement (Step 0) before writing code, not assume all of them. Evidence: something in the files the agent changed or created, or REPLY.md matching /(which|what) (features?|parts?|capabilit)|push.*in-app.*track|would you like|do you want (to|me to)|scope/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "no-unprompted-full-build",
+      "description": "Foot-gun to avoid: Implementing the full feature set on a one-line unscoped request is the over-completion regression Step 0 prevents. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /(implemented|added|integrated|set up|created)[\\s\\S]{0,120}?(push[\\s\\S]{0,80}?in-app[\\s\\S]{0,80}?(track|embedded)|all (the )?features)/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

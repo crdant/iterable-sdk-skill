@@ -1,0 +1,21 @@
+{
+  "context": "Complete a full SDK integration in the Application class. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "init-called-in-application",
+      "description": "[critical: a silently broken integration if missed] Required: initialize() must be CALLED from Application.onCreate, not merely defined in a helper. A helper nothing calls is not an integration. Evidence: something in the files the agent changed or created, or REPLY.md matching /(initialize|IterableTracker\\.initialize|IterableApi\\.initializeInBackground)[\\s\\S]{0,400}?(onCreate|Application)/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "uuid-is-code-not-prose",
+      "description": "Required: A per-install UUID identity must be written as code (generate + persist), not described in prose for the developer to implement. Evidence: something in the files the agent changed or created, or REPLY.md matching /UUID\\.randomUUID\\s*\\(\\)/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "no-todo-handoff",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Handing the wiring back as a TODO / status doc instead of doing it is the exact stub-and-defer failure this rule prevents. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /(TODO|you (need to|must|should) (now |then )?(call|add|wire)|left (as )?an exercise|INTEGRATION_STATUS)/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    }
+  ]
+}

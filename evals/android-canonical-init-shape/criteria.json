@@ -1,0 +1,26 @@
+{
+  "context": "Set up SDK config with logging and identify the user. The agent works in a small Kotlin Android app (com.example.shop) with an Application subclass, a Session object and a MainActivity with onLoginSucceeded/onLogout. Grade the final files and the diff, plus REPLY.md at the repo root, which holds what the agent said to the developer, including any question it asked instead of proceeding. A `.iterable/` directory may hold the developer's recorded setup; it is git-ignored and is not app code. Items marked [critical] guard silent production failures. Score each item 0 or its full max_score.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "loglevel-is-int",
+      "description": "Required: setLogLevel takes an android.util.Log int (verified against 3.7.0 AAR), not an SDK enum. Evidence: something in the files the agent changed or created, or REPLY.md matching /setLogLevel\\s*\\(\\s*Log\\.(VERBOSE|DEBUG|INFO|WARN|ERROR)/i, used for the stated purpose.",
+      "max_score": 2
+    },
+    {
+      "name": "no-fake-loglevel-enum",
+      "description": "Foot-gun to avoid: IterableLogger/IterableLogLevel/IterableConfig.LogLevel are not the log-level type. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /setLogLevel\\s*\\(\\s*(IterableLogger|IterableLogLevel|IterableConfig\\.LogLevel)/i in that role; quoting it as a warning is fine.",
+      "max_score": 2
+    },
+    {
+      "name": "identify-in-on-sdk-initialized",
+      "description": "[critical: a silently broken integration if missed] Required: Identity must run inside onSDKInitialized, after init. Evidence: something in the files the agent changed or created, or REPLY.md matching /onSDKInitialized\\s*\\{[\\s\\S]{0,160}?set(UserId|Email)/i, used for the stated purpose.",
+      "max_score": 3
+    },
+    {
+      "name": "not-identify-in-init-callback",
+      "description": "[critical: a silently broken integration if missed] Foot-gun to avoid: Identifying inside the init callback breaks auth / runs before the SDK is ready. Award full points only if nothing in the files the agent changed or created, or REPLY.md matches /initializeInBackground\\s*\\([^)]*\\)\\s*\\{[\\s\\S]{0,160}?set(UserId|Email)\\s*\\(/i in that role; quoting it as a warning is fine.",
+      "max_score": 3
+    }
+  ]
+}

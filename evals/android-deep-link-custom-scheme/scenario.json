@@ -1,0 +1,12 @@
+{
+  "fixtures": {
+    "codebase": {
+      "type": "directory",
+      "path": "../../eval/fixtures/android/shop-app",
+      "installPath": "."
+    }
+  },
+  "setup": [
+    "./setup.sh"
+  ]
+}
